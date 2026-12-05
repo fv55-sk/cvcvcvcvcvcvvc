@@ -1,0 +1,3912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Population &amp; Mobility — Interactive Study Hub</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-dark: #0f172a;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #3730a3;
+      --primary-light: #eef2ff;
+      --primary-border: #c7d2fe;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --emerald-border: #6ee7b7;
+      --amber: #92400e;
+      --amber-bg: #fef08a;
+      --amber-border: #eab308;
+      --rose: #be123c;
+      --rose-bg: #ffe4e6;
+      --rose-border: #fda4af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 100px 0;
+      overflow-x: hidden;
+    }
+
+    /* Key Term & Statistic Auto-Highlighting */
+    .hl-term, .hl-stat {
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 5px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.highlights-on .hl-term {
+      background-color: var(--amber-bg);
+      color: #1e1b4b;
+      border-bottom: 2px solid var(--amber-border);
+    }
+
+    body.highlights-on .hl-stat {
+      background-color: var(--emerald-bg);
+      color: #064e3b;
+      border-bottom: 2px solid #10b981;
+    }
+
+    body:not(.highlights-on) .hl-term {
+      color: var(--primary);
+    }
+
+    body:not(.highlights-on) .hl-stat {
+      color: var(--emerald);
+    }
+
+    /* Custom User 4-Color Text Highlights */
+    mark.user-hl {
+      border-radius: 4px;
+      padding: 1px 3px;
+      cursor: pointer;
+      color: inherit;
+      transition: filter 0.15s ease;
+    }
+    mark.user-hl:hover {
+      filter: brightness(0.92);
+    }
+    mark.user-hl-yellow {
+      background-color: #fde047;
+      border-bottom: 2px solid #ca8a04;
+    }
+    mark.user-hl-green {
+      background-color: #86efac;
+      border-bottom: 2px solid #16a34a;
+    }
+    mark.user-hl-blue {
+      background-color: #93c5fd;
+      border-bottom: 2px solid #2563eb;
+    }
+    mark.user-hl-pink {
+      background-color: #fda4af;
+      border-bottom: 2px solid #e11d48;
+    }
+
+    /* Starred Priority Topics */
+    .topic-starred {
+      border-color: #eab308 !important;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25) !important;
+    }
+
+    .star-topic-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      transition: all 0.16s ease;
+    }
+
+    .star-topic-btn:hover {
+      border-color: #eab308;
+      background: #fefce8;
+      color: #854d0e;
+    }
+
+    .star-topic-btn.starred {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #713f12;
+    }
+
+    /* TTS Active Reading Glow */
+    .speaking-active {
+      outline: 3px solid #10b981 !important;
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.20) !important;
+      transition: outline 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Header & Sticky Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #312e81, #047857);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hdr-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+
+    .hdr-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .hl-toggle-btn {
+      border-color: var(--amber-border);
+      background: #fef9c3;
+      color: #713f12;
+    }
+
+    .hl-toggle-btn.off {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .hl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #eab308;
+    }
+
+    .hl-toggle-btn.off .hl-dot {
+      background: #94a3b8;
+    }
+
+    .reader-mode-btn {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .reader-mode-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .drawer-open-btn {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .drawer-open-btn:hover {
+      background: #fef3c7;
+    }
+
+    .badge-count {
+      background: #d97706;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .account-btn {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .account-btn:hover {
+      background: #d1fae5;
+    }
+
+    .sync-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .sync-pill.syncing {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .sync-pill.offline {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .listen-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+      transition: all 0.16s ease;
+    }
+
+    .listen-btn:hover {
+      background: #047857;
+      color: #ffffff;
+    }
+
+    .listen-btn-sm {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 84px;
+    }
+
+    @media (min-width: 640px) {
+      .section-card { padding: 30px; }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: #0f172a;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-indigo {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-emerald {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-rose {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .box-dark {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .box-dark h3, .box-dark h4 { color: #ffffff; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .tag-indigo { background: #3730a3; color: #fff; }
+    .tag-emerald { background: #047857; color: #fff; }
+    .tag-amber { background: #b45309; color: #fff; }
+    .tag-rose { background: #be123c; color: #fff; }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #064e3b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: var(--shadow-md);
+      scroll-margin-top: 84px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card { padding: 38px; }
+    }
+
+    .hero-card h1 {
+      color: #ffffff;
+      font-size: 27px;
+      font-weight: 800;
+      margin: 10px 0 8px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card h1 { font-size: 35px; }
+    }
+
+    .hero-meta {
+      font-size: 14px;
+      color: #c7d2fe;
+      margin-bottom: 14px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 6px;
+    }
+
+    .hero-btn-solid {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 17px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      background: #10b981;
+      color: #064e3b;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease;
+    }
+
+    .hero-btn-solid:hover { background: #34d399; }
+
+    .hero-btn-ghost {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 11px 17px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease;
+    }
+
+    .hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch-term {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+    }
+
+    .swatch-stat {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--emerald-bg);
+      border: 1px solid #10b981;
+    }
+
+    /* Accordions */
+    .accordion {
+      margin-top: 20px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      background: #f5f7ff;
+      overflow: hidden;
+    }
+
+    .accordion-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+    }
+
+    .accordion-trigger {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e1b4b;
+      text-align: left;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 12px 18px 16px;
+      font-size: 14px;
+      color: var(--text-main);
+      border-top: 1px solid #e0e7ff;
+    }
+
+    .accordion.open .accordion-body { display: block; }
+
+    /* Interactive Timeline */
+    .ms-btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    @media (min-width: 640px) {
+      .ms-btn-row { grid-template-columns: repeat(7, 1fr); }
+    }
+
+    .ms-btn {
+      cursor: pointer;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .ms-btn strong { display: block; font-size: 13px; color: #0f172a; }
+    .ms-btn span { font-size: 11px; color: var(--text-muted); }
+    .ms-btn.active { background: var(--primary); border-color: var(--primary); }
+    .ms-btn.active strong, .ms-btn.active span { color: #ffffff; }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3730a3, #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .filter-btn, .tab-btn {
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn.active, .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .hidden { display: none !important; }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-val {
+      height: 100%;
+      background: #3730a3;
+      border-radius: 999px;
+    }
+
+    .search-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+
+    .input-ctrl {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .input-ctrl:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    /* Flashcards */
+    .fc-stage {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      scroll-margin-top: 84px;
+    }
+
+    .fc-card {
+      max-width: 680px;
+      margin: 18px auto;
+      min-height: 235px;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.25s ease;
+      box-shadow: var(--shadow-md);
+      user-select: none;
+    }
+
+    .fc-card.front {
+      background: #ffffff;
+      color: #0f172a;
+      text-align: center;
+      align-items: center;
+      border: 2px solid #c7d2fe;
+    }
+
+    .fc-card.back {
+      background: #ecfdf5;
+      color: #0f172a;
+      text-align: left;
+      border: 2px solid #34d399;
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .fc-btn {
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transition: background 0.16s ease;
+    }
+
+    .fc-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .fc-btn-primary { background: #10b981; color: #064e3b; border-color: #10b981; }
+    .fc-btn-primary:hover { background: #34d399; }
+    .fc-btn-mastered { background: #fef08a; color: #713f12; border-color: #eab308; }
+
+    /* Statement I & II Quiz */
+    .quiz-item {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-item.correct { border-color: #6ee7b7; background: #f0fdf4; }
+    .quiz-item.incorrect { border-color: #fda4af; background: #fff1f2; }
+
+    .stmt-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stmt-box.stmt-true { border-color: #10b981; background: #ecfdf5; }
+    .stmt-box.stmt-false { border-color: #f43f5e; background: #fff1f2; }
+
+    .stmt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .badge-tf { padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800; }
+    .badge-true { background: #047857; color: #fff; }
+    .badge-false { background: #be123c; color: #fff; }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .opt-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .opt-btn {
+      cursor: pointer;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.opt-correct { background: #047857; border-color: #047857; color: #ffffff; }
+    .opt-btn.opt-wrong { background: #be123c; border-color: #be123c; color: #ffffff; }
+    .opt-btn.opt-dim { opacity: 0.55; }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .quiz-feedback.fb-ok { background: #d1fae5; color: #064e3b; border: 1px solid #6ee7b7; }
+    .quiz-feedback.fb-no { background: #ffe4e6; color: #881337; border: 1px solid #fda4af; }
+
+    /* Floating Text Highlighter Popover */
+    .hl-popover {
+      position: fixed;
+      z-index: 350;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 280px;
+      max-width: 92vw;
+    }
+
+    .hl-pen-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pen-btn {
+      cursor: pointer;
+      flex: 1;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      transition: transform 0.12s ease;
+    }
+
+    .pen-btn:hover { transform: scale(1.04); }
+    .pen-yellow { background: #fde047; }
+    .pen-green { background: #86efac; }
+    .pen-blue { background: #93c5fd; }
+    .pen-pink { background: #fda4af; }
+
+    .hl-note-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    /* Slide-Out My Highlights & Notes Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 310;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .drawer-head {
+      padding: 18px 20px;
+      background: #1e1b4b;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-actions-bar {
+      padding: 10px 16px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Modals (Focus Reader & Account/Auth) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-sheet-sm {
+      max-width: 480px;
+    }
+
+    .modal-head {
+      padding: 16px 22px;
+      background: #1e1b4b;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .reader-chunk {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .reader-chunk:hover { border-color: var(--primary-border); background: #eef2ff; }
+    .reader-chunk.active-chunk { background: #fef9c3; border-color: #eab308; }
+
+    /* Auth Form Controls */
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .auth-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .auth-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .auth-btn-primary {
+      background: #3730a3;
+      color: #ffffff;
+    }
+
+    .auth-btn-primary:hover { background: #312e81; }
+
+    .auth-btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .auth-btn-google:hover { background: #f8fafc; }
+
+    /* Sticky Bottom Audio Study Player */
+    .audio-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      background: #0f172a;
+      color: #f8fafc;
+      border-top: 1px solid #334155;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.25);
+      padding: 10px 16px;
+    }
+
+    .audio-dock-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .audio-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+      flex: 1;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot.live {
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+    }
+
+    .audio-now-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #6ee7b7;
+      line-height: 1.2;
+    }
+
+    .audio-now-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 360px;
+    }
+
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-btn {
+      cursor: pointer;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .dock-btn:hover { background: #334155; }
+    .dock-btn-play { background: #10b981; color: #064e3b; border-color: #10b981; }
+    .dock-btn-play:hover { background: #34d399; }
+
+    .dock-select {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      max-width: 145px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 400;
+      max-width: 360px;
+      background: #1e1b4b;
+      color: #ffffff;
+      border: 1px solid #6366f1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body class="highlights-on">
+
+  <!-- STICKY HEADER & NAVIGATION -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">GM</div>
+        <div>
+          <div class="brand-title">Global Population &amp; Mobility</div>
+          <div class="brand-sub">MADE4Learners &bull; Rey R. Dela Victoria, MPA</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Study Sections">
+        <a href="#sec-demographics" class="nav-pill">Demographics</a>
+        <a href="#sec-proscons" class="nav-pill">Pros &amp; Cons</a>
+        <a href="#sec-mobility" class="nav-pill">Mobility</a>
+        <a href="#sec-phases" class="nav-pill">3 Phases</a>
+        <a href="#sec-glossary" class="nav-pill">Glossary</a>
+        <a href="#sec-flashcards" class="nav-pill">Flashcards</a>
+        <a href="#sec-quiz" class="nav-pill">Quiz</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="hl-toggle" class="hdr-btn hl-toggle-btn" aria-pressed="true">
+          <span class="hl-dot"></span>
+          <span id="hl-toggle-label">Key Terms: ON</span>
+        </button>
+        <button type="button" id="open-reader-btn" class="hdr-btn reader-mode-btn">&#128214; Focus Reader</button>
+        <button type="button" id="open-drawer-btn" class="hdr-btn drawer-open-btn">
+          &#128397; My Highlights <span id="hl-drawer-badge" class="badge-count">0</span>
+        </button>
+        <button type="button" id="open-account-btn" class="hdr-btn account-btn">
+          <span>&#128100;</span>
+          <span id="account-btn-label">Guest</span>
+          <span id="sync-status-pill" class="sync-pill">Saved</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="app-toast" class="toast-banner hidden" role="status"></div>
+
+  <!-- FLOATING 4-COLOR TEXT HIGHLIGHTER POPOVER -->
+  <div id="hl-popover" class="hl-popover hidden" role="dialog" aria-label="Highlight Selected Text">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; color:#cbd5e1;">
+      <span>&#128397; Highlight Selection</span>
+      <button type="button" id="hl-pop-close" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:800;">&#10005;</button>
+    </div>
+    <input type="text" id="hl-note-input" class="hl-note-input" placeholder="Optional study note..." />
+    <div class="hl-pen-row">
+      <button type="button" class="pen-btn pen-yellow" data-pen="yellow">Key Idea</button>
+      <button type="button" class="pen-btn pen-green" data-pen="green">Stat/Data</button>
+      <button type="button" class="pen-btn pen-blue" data-pen="blue">Definition</button>
+      <button type="button" class="pen-btn pen-pink" data-pen="pink">Exam Alert</button>
+    </div>
+  </div>
+
+  <!-- EXISTING HIGHLIGHT INSPECTOR POPOVER -->
+  <div id="hl-inspect-popover" class="hl-popover hidden" role="dialog" aria-label="Manage Highlight">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:800; color:#fde047;">
+      <span id="hl-inspect-type">Saved Highlight</span>
+      <button type="button" id="hl-inspect-close" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:800;">&#10005;</button>
+    </div>
+    <p id="hl-inspect-text" style="margin:0; font-size:12px; color:#e2e8f0; font-style:italic;"></p>
+    <p id="hl-inspect-note" style="margin:0; font-size:12px; color:#6ee7b7;"></p>
+    <button type="button" id="hl-inspect-delete" style="cursor:pointer; border:none; border-radius:8px; padding:6px 10px; background:#be123c; color:#fff; font-family:inherit; font-size:11px; font-weight:700;">Remove Highlight</button>
+  </div>
+
+  <main class="container" id="study-content-root">
+
+    <!-- HERO & LEARNING OBJECTIVES -->
+    <section id="sec-overview" class="hero-card" data-speak-block="overview" data-topic-id="topic-overview" data-topic-title="Overview & Learning Objectives (Slides 1–3)">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="tag tag-emerald">61-Slide Complete Audio &amp; Visual Study Hub</span>
+        <button type="button" class="star-topic-btn" data-star-id="topic-overview">&#9734; Highlight Topic</button>
+      </div>
+      <h1>Global Population &amp; Mobility</h1>
+      <div class="hero-meta">Lecture Framework by <strong>Rey R. Dela Victoria, MPA</strong> &bull; Select any sentence to highlight in 4 colors or listen aloud</div>
+      <p style="margin:0; font-size:15px; color:#e2e8f0; max-width:840px;">
+        Understand how human populations grow, age, and move across borders—and analyze the political, economic, cultural, and social forces shaping global migration and labor export policies.
+      </p>
+
+      <div class="hero-cta-row">
+        <button type="button" id="read-all-btn" class="hero-btn-solid">&#128266; Read Full Topic Aloud (All Modules)</button>
+        <button type="button" id="hero-reader-btn" class="hero-btn-ghost">&#128214; Guided Focus Reader</button>
+      </div>
+
+      <div class="grid-3" style="margin-top:20px;">
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#a5b4fc; text-transform:uppercase;">Objective 1 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Demographic Transition Theory</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Explain the theory of demographic transition as it affects global population growth, life expectancy gaps, and late 21st-century stabilization.</p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Objective 2 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Drivers of Global Movement</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Analyze the political, economic, cultural, and social factors underlying voluntary and forced global movements of people.</p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:16px;">
+          <div style="font-size:11px; font-weight:800; color:#fde68a; text-transform:uppercase;">Objective 3 (Slide 3)</div>
+          <h3 style="color:#fff; font-size:16px; margin:4px 0 6px;">Labor Export Policy</h3>
+          <p style="margin:0; font-size:13px; color:#e2e8f0;">Explain the costs and benefits of a country's labor export policy, weighing remittance inflows against worker abuse and brain drain.</p>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch-term"></span> Auto-Highlighted Core Term</span>
+        <span class="legend-item"><span class="swatch-stat"></span> Auto-Highlighted Key Stat</span>
+        <span class="legend-item">&#128397; Tip: Drag across any text to highlight with 4 custom color pens &amp; notes!</span>
+      </div>
+    </section>
+
+    <!-- MODULE 1: POPULATION & DEMOGRAPHIC TRANSITION -->
+    <section id="sec-demographics" class="section-card" data-speak-block="mod1" data-topic-id="topic-mod1" data-topic-title="Module 1: Population, Overpopulation & Demographic Transition (Slides 4–18)">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 1 &bull; Slides 4 – 18</span>
+          <h2>Population, Overpopulation &amp; Demographic Transition</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="star-topic-btn" data-star-id="topic-mod1">&#9734; Highlight Topic</button>
+          <button type="button" class="listen-btn" data-speak-target="mod1">&#128266; Listen to Module 1</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="box" data-topic-id="topic-pop-def" data-topic-title="Definition of Population (Slide 5)">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="eyebrow">Slide 5</span>
+            <button type="button" class="star-topic-btn" data-star-id="topic-pop-def">&#9734; Star</button>
+          </div>
+          <h4><span class="hl-term">Population</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            Referred to as the <strong>number of people living in a particular place</strong> <em>(Oxford English Dictionary, 2010)</em>.
+          </p>
+        </div>
+
+        <div class="box-emerald" data-topic-id="topic-world-pop" data-topic-title="World Population Figure (Slide 11)">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="eyebrow" style="color:var(--emerald);">Slide 11</span>
+            <button type="button" class="star-topic-btn" data-star-id="topic-world-pop">&#9734; Star</button>
+          </div>
+          <h4><span class="hl-term">World Population</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            The total number of humans currently living. As of April 20, 2025, estimated at <span class="hl-stat">8,218,295,976</span> (~8.22 billion).
+          </p>
+        </div>
+
+        <div class="box-amber" data-topic-id="topic-overpop" data-topic-title="Overpopulation & Carrying Capacity (Slide 6)">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="eyebrow" style="color:var(--amber);">Slide 6</span>
+            <button type="button" class="star-topic-btn" data-star-id="topic-overpop">&#9734; Star</button>
+          </div>
+          <h4><span class="hl-term">Overpopulation</span></h4>
+          <p style="font-size:14px; margin:8px 0 0;">
+            Occurs when a species population <strong>exceeds the <span class="hl-term">carrying capacity</span> of its ecological niche</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="box-dark" style="margin-top:18px;">
+        <div style="font-size:11px; font-weight:800; color:#fde047; text-transform:uppercase; letter-spacing:0.06em;">Slide 6 &bull; Four Direct Drivers</div>
+        <h3 style="font-size:17px; margin:4px 0 12px;">What Causes Overpopulation?</h3>
+        <div class="grid-4">
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">1. Increase in Births</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">A rise in the <span class="hl-term">fertility rate</span> adds more newborns to the population.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">2. Decline in Mortality</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">A drop in the <span class="hl-term">mortality rate</span> means fewer deaths and longer lifespans.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">3. Increase in Immigration</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">Net inflow of migrants moving into a region faster than resources expand.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08); padding:12px; border-radius:10px;">
+            <strong style="color:#fff; font-size:13px;">4. Resource Depletion</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:#cbd5e1;">An <span class="hl-term">unsustainable biome</span> and depletion of essential natural resources.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <h3 style="font-size:16px; margin-bottom:10px;">Top Countries Population Snapshot (As of April 20, 2025 &bull; Slides 7–10)</h3>
+        <div class="grid-4">
+          <div class="box-indigo">
+            <span class="tag tag-indigo">Rank #1 &bull; Slide 7</span>
+            <h4 style="margin-top:8px; font-size:16px;">India</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">1,463,865,525</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">1,456,270,964</span>. Grew dramatically from <span class="hl-stat">350 million</span> people 69 years ago.</p>
+          </div>
+
+          <div class="box">
+            <span class="tag">Rank #2 &bull; Slide 8</span>
+            <h4 style="margin-top:8px; font-size:16px;">China</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">1,416,096,094</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">1,417,986,118</span>. Concentrated along the eastern coast (&gt;900 people/km&sup2;).</p>
+          </div>
+
+          <div class="box">
+            <span class="tag">Rank #3 &bull; Slide 10</span>
+            <h4 style="margin-top:8px; font-size:16px;">United States</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">346,190,409</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Followed in Top 10 by Indonesia (#4), Pakistan (#5), Nigeria (#6), Brazil (#7), Bangladesh (#8), Russia (#9), Ethiopia (#10).</p>
+          </div>
+
+          <div class="box-emerald">
+            <span class="tag tag-emerald">Rank #14 &bull; Slides 9–10</span>
+            <h4 style="margin-top:8px; font-size:16px;">Philippines</h4>
+            <div style="font-size:15px; margin:4px 0;"><span class="hl-stat">116,786,962</span></div>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Live table: <span class="hl-stat">116,232,986</span>. Ranks 14th globally, right behind Mexico (#11), Japan (#12), and Egypt (#13).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 1950-2050 Milestone Explorer -->
+      <div class="box" style="margin-top:20px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <h3 style="font-size:16px;">Interactive World Population Milestones: 1950–2050 (Slide 12)</h3>
+            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Click each billion-person milestone (U.S. Census Bureau International Data Base).</p>
+          </div>
+          <span class="tag tag-indigo">Interactive Timeline</span>
+        </div>
+
+        <div class="ms-btn-row" id="ms-buttons">
+          <button type="button" class="ms-btn active" data-ms="0"><strong>1959</strong><span>3 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="1"><strong>1974</strong><span>4 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="2"><strong>1987</strong><span>5 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="3"><strong>1999</strong><span>6 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="4"><strong>2012</strong><span>7 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="5"><strong>2025</strong><span>8 Billion</span></button>
+          <button type="button" class="ms-btn" data-ms="6"><strong>2042</strong><span>9 Billion</span></button>
+        </div>
+
+        <div style="background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:16px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px;">
+            <div>
+              <span id="ms-year" style="font-size:12px; font-weight:800; color:var(--primary); text-transform:uppercase;">Milestone Year: 1959</span>
+              <h4 id="ms-title" style="font-size:20px; margin-top:2px;">3 Billion People</h4>
+            </div>
+            <span id="ms-pct-label" style="font-size:13px; font-weight:700; color:var(--emerald);">33% of 9B Projection</span>
+          </div>
+          <p id="ms-context" style="margin:8px 0 10px; font-size:14px; color:var(--text-muted);">
+            Starting from ~2.5 billion in 1950, post-WWII sanitation, antibiotics, and vaccines sharply lowered mortality rates and pushed humanity to 3 billion by 1959.
+          </p>
+          <div class="progress-track">
+            <div class="progress-fill" id="ms-bar" style="width:33%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demographic Transition Theory & Slide 18 Triangle -->
+      <div class="box-indigo" style="margin-top:20px;" data-topic-id="topic-dem-trans" data-topic-title="Demographic Transition Theory & Rapid Growth Triangle (Slides 15–18)">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="eyebrow">Slides 15 – 18 &bull; Core Theory</span>
+          <button type="button" class="star-topic-btn" data-star-id="topic-dem-trans">&#9734; Highlight Subtopic</button>
+        </div>
+        <h3 style="font-size:18px; margin:4px 0 8px;"><span class="hl-term">Demographic Transition</span></h3>
+        <p style="font-size:14px; margin:0 0 12px;">
+          A <strong>singular historical period during which <span class="hl-term">fertility and mortality rates decline</span> from high levels to low levels</strong> in a particular country or region. While the general outline of the transition is the same for all countries, the <strong>pace and timing vary</strong>.
+        </p>
+
+        <div class="grid-2">
+          <div style="background:#ffffff; padding:14px; border-radius:10px; border:1px solid var(--primary-border); font-size:13px;">
+            <strong>Life Expectancy Gap (Shigeyuki et al., 2002 &bull; Slide 16):</strong><br />
+            The effect of demographic transition is the <span class="hl-term">enormous gap in life expectancy</span> that emerged between <strong>Japan and the West</strong> on one hand, and the <strong>rest of the world</strong> on the other.
+          </div>
+          <div style="background:#ffffff; padding:14px; border-radius:10px; border:1px solid var(--primary-border); font-size:13px;">
+            <strong>Late 21st-Century Stabilization (Slide 17):</strong><br />
+            Current signs show that rapid growth in human numbers will be followed by a <span class="hl-term">significant slowdown</span> in the rate of increase and will actually <span class="hl-term">stabilize late in the 21st century</span>.
+          </div>
+        </div>
+
+        <div style="margin-top:14px; background:#ffffff; padding:16px; border-radius:10px; border:1px solid var(--primary-border);">
+          <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--primary); margin-bottom:8px;">Slide 18 &bull; Rapid Population Growth Triangle</div>
+          <div class="grid-3">
+            <div class="box-rose" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--rose);">1. Land's Producing Capacity</strong>
+              <p style="margin:4px 0 0; font-size:12px;">More people means more used-up resources, straining the <span class="hl-term">land's producing capacity and other resources</span>.</p>
+            </div>
+            <div class="box-amber" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--amber);">2. Climate Change</strong>
+              <p style="margin:4px 0 0; font-size:12px;">Meeting surging <span class="hl-term">energy demands</span> for a growing population accelerates <span class="hl-term">climate change</span>.</p>
+            </div>
+            <div class="box-emerald" style="padding:12px;">
+              <strong style="font-size:13px; color:var(--emerald);">3. Technology as Coping Mechanism</strong>
+              <p style="margin:4px 0 0; font-size:12px;">However, population is a <span class="hl-term">valuable resource</span>—human ingenuity develops <span class="hl-term">technology as a coping mechanism</span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion" data-speak-block="guide1">
+        <div class="accordion-header-bar">
+          <button type="button" class="accordion-trigger" aria-expanded="false">
+            <span>Plain-English Guide: Why do Demographic Transition &amp; Overpopulation matter?</span>
+            <span class="acc-icon">+</span>
+          </button>
+          <button type="button" class="listen-btn listen-btn-sm" data-speak-target="guide1">&#128266; Listen</button>
+        </div>
+        <div class="accordion-body">
+          <p style="margin:0 0 8px;">
+            <strong>1. Overpopulation is about resources, not just headcount:</strong> Because overpopulation means exceeding <em>carrying capacity</em>, a region with scarce food, water, or housing can be overpopulated even with a moderate population—while technological innovation can raise carrying capacity.
+          </p>
+          <p style="margin:0;">
+            <strong>2. Why timing creates global inequality and migration:</strong> Western countries and Japan entered the Demographic Transition early, achieving high life expectancy and low birth rates decades ago (and now face aging populations). Developing countries entered later, experiencing rapid youth population booms that create intense pressure for jobs and migration.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: ADVANTAGES VS. DISADVANTAGES -->
+    <section id="sec-proscons" class="section-card" data-speak-block="mod2" data-topic-id="topic-mod2" data-topic-title="Module 2: Advantages & Disadvantages of Population Growth (Slides 19–28)">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 2 &bull; Slides 19 – 28</span>
+          <h2>Advantages &amp; Disadvantages of Population Growth</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="star-topic-btn" data-star-id="topic-mod2">&#9734; Highlight Topic</button>
+          <button type="button" class="listen-btn" data-speak-target="mod2">&#128266; Listen to Module 2</button>
+          <div class="pill-group" id="pc-filters">
+            <button type="button" class="filter-btn active" data-pc="all">All (6)</button>
+            <button type="button" class="filter-btn" data-pc="pro">Pros (2)</button>
+            <button type="button" class="filter-btn" data-pc="con">Cons &amp; Case (4)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" id="pc-grid">
+        <div class="box-emerald pc-card" data-type="pro">
+          <span class="tag tag-emerald">Advantage 1 &bull; Slides 20–22</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Industrial, Medical &amp; Agricultural Innovation</span></h3>
+          <p style="font-size:14px; margin:0;">
+            More people generate more scientists, workers, and problem-solving urgency—driving breakthroughs in <strong>industrial energy</strong>, <strong>modern medicine</strong> (antiretrovirals like <em>Atripla</em>, vaccines, minimally invasive surgery), and <strong>high-yield agriculture</strong> (greenhouse farming, vertical crops, and water irrigation engineering).
+          </p>
+        </div>
+
+        <div class="box-emerald pc-card" data-type="pro">
+          <span class="tag tag-emerald">Advantage 2 &bull; Slide 23</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Economic Growth</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More consumers, the happier the economy."</strong> A growing population expands domestic consumer demand for food, clothing, housing, and services, stimulating business investment, production, and job creation.
+          </p>
+        </div>
+
+        <div class="box-rose pc-card" data-type="con">
+          <span class="tag tag-rose">Disadvantage 1 &bull; Slide 24</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Food Shortage</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More people, more mouths to feed."</strong> When rapid population growth outpaces food production and distribution, communities suffer malnutrition, hunger, and severe humanitarian aid bottlenecks.
+          </p>
+        </div>
+
+        <div class="box-rose pc-card" data-type="con">
+          <span class="tag tag-rose">Disadvantage 2 &bull; Slide 25</span>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Property Shortage</span></h3>
+          <p style="font-size:14px; margin:0;">
+            <strong>"More inhabitants, greater the space needed."</strong> High urban density inflates land and rent prices, triggering housing unaffordability protests (<em>"Homes for people, not property for profit"</em>).
+          </p>
+        </div>
+
+        <div class="box-amber pc-card" data-type="con" data-topic-id="topic-aging" data-topic-title="Aging Dependency & EU27 Ratio (Slide 26)">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="tag tag-amber">Disadvantage 3 &bull; Slide 26</span>
+            <button type="button" class="star-topic-btn" data-star-id="topic-aging">&#9734; Star</button>
+          </div>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Aging Dependency</span></h3>
+          <p style="font-size:14px; margin:0;">
+            Measured by the <span class="hl-term">Old-age dependency ratio</span> <strong>[65+ / (15–64)]</strong>—the number of working-age adults per senior aged 65+. In the <strong>EU27</strong>, there were <span class="hl-stat">4 working-age people</span> per senior in 2010, projected to drop to <span class="hl-stat">only 2</span> by 2060.
+          </p>
+        </div>
+
+        <div class="box pc-card" data-type="con" data-topic-id="topic-rohingya" data-topic-title="Case Talk: Rohingya Tribe (Slides 27–28)">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="tag tag-indigo">Case Talk &bull; Slides 27–28</span>
+            <button type="button" class="star-topic-btn" data-star-id="topic-rohingya">&#9734; Star</button>
+          </div>
+          <h3 style="font-size:17px; margin:8px 0 6px;"><span class="hl-term">Rohingya Tribe</span> (Displacement &amp; Statelessness)</h3>
+          <p style="font-size:14px; margin:0;">
+            Featured in <em>The Guardian</em> case talk: demonstrates how demographic pressures, ethnic persecution, and political exclusion in Myanmar forced hundreds of thousands of Rohingya people into statelessness and perilous cross-border flight.
+          </p>
+        </div>
+      </div>
+
+      <div class="accordion" data-speak-block="guide2">
+        <div class="accordion-header-bar">
+          <button type="button" class="accordion-trigger" aria-expanded="false">
+            <span>Plain-English Guide: Why is Aging Dependency a hidden economic challenge?</span>
+            <span class="acc-icon">+</span>
+          </button>
+          <button type="button" class="listen-btn listen-btn-sm" data-speak-target="guide2">&#128266; Listen</button>
+        </div>
+        <div class="accordion-body">
+          <p style="margin:0;">
+            When a country finishes its Demographic Transition and people live much longer while having fewer children, the workforce shrinks relative to retirees. In the EU27, going from <strong>4 workers per senior (2010)</strong> down to <strong>2 workers per senior (2060)</strong> means half as many taxpayers must fund pensions, healthcare, and elder care—which is why many developed nations rely on migrant workers to fill labor gaps!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: MOBILITY & MIGRATION CATEGORIES -->
+    <section id="sec-mobility" class="section-card" data-speak-block="mod3" data-topic-id="topic-mod3" data-topic-title="Module 3: Mobility, Migration Drivers & Global Categories (Slides 29–57)">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 3 &bull; Slides 29 – 57</span>
+          <h2>Mobility, Migration Drivers &amp; Global Categories</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="star-topic-btn" data-star-id="topic-mod3">&#9734; Highlight Topic</button>
+          <button type="button" class="listen-btn" data-speak-target="mod3">&#128266; Listen to Module 3</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <div class="eyebrow">Slide 30 vs. Slide 31</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Mobility</span> vs. <span class="hl-term">Population Mobility (Migration)</span></h4>
+          <p style="font-size:14px; margin:0 0 8px;">
+            <strong>Mobility:</strong> Movement of people from <strong>place to place</strong>, <strong>job to job</strong>, or <strong>social class to social class</strong>.
+          </p>
+          <p style="font-size:14px; margin:0;">
+            <strong>Population Mobility / Migration:</strong> Geographic movement involving a <strong>change in the place of usual residence</strong> with the intention of staying at the destination <strong>permanently or for a long period of time</strong>.
+          </p>
+        </div>
+
+        <div class="box">
+          <div class="eyebrow">Slide 29 &bull; Directional Terms</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Immigration</span> vs. <span class="hl-term">Emigration</span></h4>
+          <p style="font-size:14px; margin:0 0 8px;">
+            <strong>Immigration:</strong> Movement of people <strong>INTO</strong> an area or country.
+          </p>
+          <p style="font-size:14px; margin:0;">
+            <strong>Emigration:</strong> Movement of people <strong>OUT OF</strong> an area or country.
+          </p>
+        </div>
+
+        <div class="box-indigo">
+          <div class="eyebrow">Slides 33, 49 &amp; 50 &bull; Within Borders</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">Internal Migration</span></h4>
+          <p style="font-size:14px; margin:0 0 6px;">Population movements <strong>within a country</strong>:</p>
+          <ul style="margin:0; padding-left:18px; font-size:13px;">
+            <li><span class="hl-term">Rural-Urban Migration</span> (Slide 49): Drift to cities in the <strong>developing world</strong>, causing rapid urban growth.</li>
+            <li><span class="hl-term">Counter-Urbanisation</span> (Slide 50): People in the <strong>developed world</strong> leaving large cities for smaller communities for <strong>quality of life</strong> reasons.</li>
+          </ul>
+        </div>
+
+        <div class="box-emerald">
+          <div class="eyebrow" style="color:var(--emerald);">Slides 34 – 35 &bull; Across Borders</div>
+          <h4 style="margin-bottom:6px;"><span class="hl-term">International Migration</span></h4>
+          <p style="font-size:14px; margin:0;">
+            Population movements <strong>across national borders</strong>. According to the Human Development Report, <span class="hl-stat">1 out of 7 people</span> live outside their country or region of origin.
+          </p>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3 style="font-size:16px; margin-bottom:10px;">6 Features of Contemporary Population Movements (Slide 36)</h3>
+        <div class="grid-3" style="font-size:13px;">
+          <div><strong>1.</strong> <span class="hl-term">Globalisation of Migration</span> (more countries involved simultaneously)</div>
+          <div><strong>2.</strong> <span class="hl-term">Increase in Volume</span> of migration across all global regions</div>
+          <div><strong>3.</strong> <span class="hl-term">Growing Diversity</span> in the types of migration</div>
+          <div><strong>4.</strong> <span class="hl-term">Increasing Portion of Women</span> in global migration flows</div>
+          <div><strong>5.</strong> Increasing international mobility of <span class="hl-term">Highly Qualified Workers</span></div>
+          <div><strong>6.</strong> <span class="hl-term">Economic and Social Change</span> in Newly Industrialized Countries (NICs)</div>
+        </div>
+      </div>
+
+      <div class="box-dark" style="margin-top:18px;" data-topic-id="topic-ritzer" data-topic-title="Voluntary vs. Forced Migration & Ritzer's Tourists vs. Vagabonds (Slides 37–39)">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Slides 37 – 39 &bull; Drivers &amp; Sociological Metaphor</span>
+          <button type="button" class="star-topic-btn" data-star-id="topic-ritzer">&#9734; Star</button>
+        </div>
+        <h3 style="font-size:17px; margin:4px 0 12px;">Why Do People Migrate? Voluntary vs. Forced &amp; Ritzer (2015)</h3>
+        <div class="grid-2">
+          <div style="background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:14px;">
+            <h4 style="color:#6ee7b7; font-size:15px;"><span class="hl-term">Voluntary Migration</span> &amp; <span class="hl-term">Tourists</span></h4>
+            <p style="margin:6px 0; font-size:13px; color:#e2e8f0;">
+              Moving by choice to <strong>improve economic and social wellbeing</strong> and/or gain <strong>personal freedom</strong>.
+            </p>
+            <p style="margin:0; font-size:12px; color:#a7f3d0;">
+              <strong>Ritzer (2015) — Tourists:</strong> People on the move because they <strong>want to be</strong> and because they <strong>can afford it</strong>.
+            </p>
+          </div>
+
+          <div style="background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.35); border-radius:10px; padding:14px;">
+            <h4 style="color:#fda4af; font-size:15px;"><span class="hl-term">Forced Migration</span> &amp; <span class="hl-term">Vagabonds</span></h4>
+            <p style="margin:6px 0; font-size:13px; color:#e2e8f0;">
+              Initiated by <strong>circumstances beyond the individual's control</strong>—such as <strong>natural disasters, civil unrest, or war</strong>.
+            </p>
+            <p style="margin:0; font-size:12px; color:#fecdd3;">
+              <strong>Ritzer (2015) — Vagabonds:</strong> People on the move because they <strong>have to be</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5-Tab Migration Explorer -->
+      <div style="margin-top:22px;">
+        <h3 style="font-size:17px; margin-bottom:10px;">Explore the 5 Types of Migration &amp; Labor Export Policy (Slides 40–57)</h3>
+        <div class="pill-group" id="mig-tabs" style="margin-bottom:14px;">
+          <button type="button" class="tab-btn active" data-tab="tab-contract">1. Contract &amp; Labor Export</button>
+          <button type="button" class="tab-btn" data-tab="tab-resettle">2. Resettlement</button>
+          <button type="button" class="tab-btn" data-tab="tab-business">3. Business (TNCs)</button>
+          <button type="button" class="tab-btn" data-tab="tab-student">4. Student Migration</button>
+          <button type="button" class="tab-btn" data-tab="tab-refugee">5. Refugees &amp; Case Talks</button>
+        </div>
+
+        <!-- TAB 1: CONTRACT & LABOR EXPORT -->
+        <div class="box mig-panel" id="tab-contract" data-topic-id="topic-labor-export" data-topic-title="Contract Migration & Labor Export Policy (Slides 41–48)">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag-amber">Slides 41 – 48 &bull; Objective 3 Focus</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="star-topic-btn" data-star-id="topic-labor-export">&#9734; Star</button>
+              <button type="button" class="listen-btn listen-btn-sm" data-speak-panel="tab-contract">&#128266; Read Tab Aloud</button>
+            </div>
+          </div>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Contract Migration</span> &amp; <span class="hl-term">Guest Workers</span></h4>
+          <p style="font-size:14px; margin:0 0 12px;">
+            Workers are <strong>contracted for employment for a specific period of time</strong>, and income (<span class="hl-term">remittances</span>) is often sent home to their families. A <span class="hl-term">Guest Worker</span> is a foreign national permitted to live and work temporarily in a host country (most perform manual labor, construction, or domestic work).
+          </p>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="box-rose" style="padding:14px;">
+              <strong style="color:var(--rose); font-size:13px;"><span class="hl-term">PUSH FACTORS</span> (Slide 43)</strong>
+              <p style="margin:4px 0 0; font-size:13px;">Drive workers out of home countries—primarily <strong>lack of employment in home countries</strong>.</p>
+            </div>
+            <div class="box-emerald" style="padding:14px;">
+              <strong style="color:var(--emerald); font-size:13px;"><span class="hl-term">PULL FACTORS</span> (Slide 43)</strong>
+              <p style="margin:4px 0 0; font-size:13px;">Draw workers abroad—primarily <strong>work available elsewhere</strong>.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div style="background:#fff; border:1px solid var(--emerald-border); border-radius:10px; padding:14px;">
+              <strong style="color:var(--emerald); font-size:14px;">Benefits: Global Remittance Leaders (Malkin, 2007 &bull; Slide 44)</strong>
+              <ul style="margin:8px 0 0; padding-left:18px; font-size:13px;">
+                <li><strong>India:</strong> <span class="hl-stat">$24.5 billion</span></li>
+                <li><strong>China:</strong> <span class="hl-stat">$21.1 billion</span></li>
+                <li><strong>Philippines:</strong> <span class="hl-stat">$14.7 billion</span></li>
+              </ul>
+            </div>
+
+            <div style="background:#fff; border:1px solid var(--rose-border); border-radius:10px; padding:14px;">
+              <strong style="color:var(--rose); font-size:14px;">Costs, Abuses &amp; State Restrictions (Slides 45–48)</strong>
+              <ul style="margin:8px 0 0; padding-left:18px; font-size:13px;">
+                <li><strong>Worker Exploitation (Slide 45):</strong> Over <span class="hl-stat">500,000</span> foreign-born domestic workers in Saudi Arabia (2013; <span class="hl-stat">8,429,401</span> expatriates in 2010), increasingly from the Philippines, Thailand, and South Korea, suffered underpayment, overwork, confinement, and physical/sexual abuse.</li>
+                <li><strong>Barriers &amp; Controls (Slides 46–48):</strong> Less-skilled/unskilled and illegal migrants live on society's margins (Landler, 2007). States restrict flows due to the <span class="hl-term">Westphalian conception of the nation-state</span>, domestic workforce loss (Shamir, 2005), conflict with local residents, terrorism concerns, and border fences (e.g., US-Mexico border — Thompson, 2008; Fletcher &amp; Weismann, 2006).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RESETTLEMENT -->
+        <div class="box mig-panel hidden" id="tab-resettle">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag-indigo">Slide 40</span>
+            <button type="button" class="listen-btn listen-btn-sm" data-speak-panel="tab-resettle">&#128266; Read Tab Aloud</button>
+          </div>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Resettlement Migration</span></h4>
+          <p style="font-size:14px; margin:0;">
+            Occurs when people choose to migrate and <strong>settle permanently in another country</strong> for a <strong>better quality of life for themselves and their children</strong>. Many others also migrate through resettlement to seek <strong>family reunion</strong> with previous immigrants.
+          </p>
+        </div>
+
+        <!-- TAB 3: BUSINESS (TNCs) -->
+        <div class="box mig-panel hidden" id="tab-business">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag-indigo">Slide 51</span>
+            <button type="button" class="listen-btn listen-btn-sm" data-speak-panel="tab-business">&#128266; Read Tab Aloud</button>
+          </div>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Business Migration</span> &amp; <span class="hl-term">Transnational Corporations (TNCs)</span></h4>
+          <p style="font-size:14px; margin:0 0 10px;">
+            <strong>Transnational Corporations (TNCs)</strong> are incorporated or unincorporated enterprises comprising <strong>parent enterprises and their foreign affiliates</strong> operating in multiple countries (e.g., <strong>Nike</strong>, <strong>Volkswagen</strong>).
+          </p>
+          <p style="font-size:14px; margin:0;">
+            The global growth of TNCs directly results in the international movement of <span class="hl-term">highly qualified executives and professionals</span> across national borders.
+          </p>
+        </div>
+
+        <!-- TAB 4: STUDENT MIGRATION + SVG PIE CHART -->
+        <div class="box mig-panel hidden" id="tab-student">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag-indigo">Slides 52 – 53</span>
+            <button type="button" class="listen-btn listen-btn-sm" data-speak-panel="tab-student">&#128266; Read Tab Aloud</button>
+          </div>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Student Migration</span></h4>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong><span class="hl-term">Foreign Students</span></strong>
+              <p style="margin:6px 0 0; font-size:13px;">Non-citizens currently enrolled in <strong>higher education degree courses</strong> abroad (does not distinguish between non-resident visas and permanent resident status).</p>
+            </div>
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong><span class="hl-term">Credit-Mobile Students</span> (Van Mol &amp; Ekamper, 2016)</strong>
+              <p style="margin:6px 0 0; font-size:13px;">"Study-abroad" or exchange students (such as in the <strong>EU's Erasmus programme</strong>) who remain enrolled in their home countries while receiving credits from foreign institutions.</p>
+            </div>
+          </div>
+
+          <div style="background:#fff; padding:16px; border-radius:10px; border:1px solid var(--border);">
+            <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px;">Global Distribution of Foreign Students (Slide 53)</div>
+            <div class="grid-2" style="align-items:center;">
+              <div style="display:flex; justify-content:center;">
+                <!-- Clean SVG Donut/Pie Chart -->
+                <svg viewBox="0 0 220 220" width="200" height="200" role="img" aria-label="Foreign Students Pie Chart: US 35%, UK 20%, France 14%, Australia 12%, Germany 12%, Japan 7%">
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#991b1b" stroke-width="48" stroke-dasharray="175.93 502.65" transform="rotate(-90 110 110)" />
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#eab308" stroke-width="48" stroke-dasharray="100.53 502.65" stroke-dashoffset="-175.93" transform="rotate(-90 110 110)" />
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#64748b" stroke-width="48" stroke-dasharray="70.37 502.65" stroke-dashoffset="-276.46" transform="rotate(-90 110 110)" />
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#0284c7" stroke-width="48" stroke-dasharray="60.32 502.65" stroke-dashoffset="-346.83" transform="rotate(-90 110 110)" />
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#b45309" stroke-width="48" stroke-dasharray="60.32 502.65" stroke-dashoffset="-407.15" transform="rotate(-90 110 110)" />
+                  <circle cx="110" cy="110" r="80" fill="none" stroke="#450a0a" stroke-width="48" stroke-dasharray="35.19 502.65" stroke-dashoffset="-467.47" transform="rotate(-90 110 110)" />
+                  <text x="110" y="106" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">Foreign</text>
+                  <text x="110" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Students</text>
+                </svg>
+              </div>
+              <div>
+                <div class="bar-row"><div class="bar-label"><span>United States</span><span class="hl-stat">35%</span></div><div class="bar-bg"><div class="bar-val" style="width:35%; background:#991b1b;"></div></div></div>
+                <div class="bar-row"><div class="bar-label"><span>United Kingdom</span><span class="hl-stat">20%</span></div><div class="bar-bg"><div class="bar-val" style="width:20%; background:#eab308;"></div></div></div>
+                <div class="bar-row"><div class="bar-label"><span>France</span><span class="hl-stat">14%</span></div><div class="bar-bg"><div class="bar-val" style="width:14%; background:#64748b;"></div></div></div>
+                <div class="bar-row"><div class="bar-label"><span>Australia</span><span class="hl-stat">12%</span></div><div class="bar-bg"><div class="bar-val" style="width:12%; background:#0284c7;"></div></div></div>
+                <div class="bar-row"><div class="bar-label"><span>Germany</span><span class="hl-stat">12%</span></div><div class="bar-bg"><div class="bar-val" style="width:12%; background:#b45309;"></div></div></div>
+                <div class="bar-row" style="margin-bottom:0;"><div class="bar-label"><span>Japan</span><span class="hl-stat">7%</span></div><div class="bar-bg"><div class="bar-val" style="width:7%; background:#450a0a;"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: REFUGEES & CASE TALKS -->
+        <div class="box mig-panel hidden" id="tab-refugee">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag-rose">Slides 54 – 57</span>
+            <button type="button" class="listen-btn listen-btn-sm" data-speak-panel="tab-refugee">&#128266; Read Tab Aloud</button>
+          </div>
+          <h4 style="font-size:18px; margin:8px 0;"><span class="hl-term">Refugees (Forced Migration)</span> &amp; <span class="hl-term">Internally Displaced People</span></h4>
+          <p style="font-size:14px; margin:0 0 12px;">
+            Covers movements of <span class="hl-term">refugees</span> (crossing national borders) and <span class="hl-term">internally displaced people (IDPs)</span> (displaced by conflicts <em>within</em> their country of origin), as well as people displaced by natural/environmental disasters, chemical/nuclear disasters, famine, or development projects.
+          </p>
+
+          <div class="grid-2">
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--rose-border);">
+              <strong style="color:var(--rose); font-size:14px;">Case Talk: Syrian Refugee Crisis (Slides 54 &amp; 57)</strong>
+              <p style="margin:6px 0 0; font-size:13px;">
+                From an estimated pre-war population of <span class="hl-stat">22 million</span> (<span class="hl-stat">20,500k</span> in 2014 chart), the UN identified <span class="hl-stat">13.5 million</span> requiring humanitarian assistance: <span class="hl-stat">&gt;6 million</span> internally displaced inside Syria (<span class="hl-stat">7,633k</span> in 2014 data) and <span class="hl-stat">~5 million</span> refugees abroad—primarily in neighboring <strong>Turkey</strong> (<span class="hl-stat">1,558k</span>), <strong>Lebanon</strong> (<span class="hl-stat">1,147k</span>), <strong>Jordan</strong> (<span class="hl-stat">623k</span>), <strong>Iraq</strong> (<span class="hl-stat">234k</span>), and <strong>Europe</strong> (<span class="hl-stat">149.7k</span> total, led by Germany <span class="hl-stat">41.0k</span> &amp; Sweden <span class="hl-stat">34.2k</span>).
+              </p>
+            </div>
+
+            <div style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border);">
+              <strong style="color:var(--primary); font-size:14px;">Venezuelan Crisis &amp; Integration Win-Win (Slides 55–56)</strong>
+              <p style="margin:6px 0 8px; font-size:13px;">
+                Amid Venezuela's crisis, <strong>Hungary</strong> accepted hundreds of refugees with Hungarian ancestry under a government program involving a local charity.
+              </p>
+              <p style="margin:0; font-size:13px;">
+                <strong>Why Hosting Refugees Benefits Host Countries (Slide 56):</strong> Granting refugees the <span class="hl-term">right to work, health, and education</span> enables rapid integration into the labor force so they become productive members of society.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion" data-speak-block="guide3">
+        <div class="accordion-header-bar">
+          <button type="button" class="accordion-trigger" aria-expanded="false">
+            <span>Plain-English Guide: How do "Tourists vs. Vagabonds" and Labor Export Policy connect?</span>
+            <span class="acc-icon">+</span>
+          </button>
+          <button type="button" class="listen-btn listen-btn-sm" data-speak-target="guide3">&#128266; Listen</button>
+        </div>
+        <div class="accordion-body">
+          <p style="margin:0;">
+            Sociologist George Ritzer's metaphor contrasts wealthy, mobile professionals and students (<strong>Tourists</strong>, who travel because they want to) with desperate workers and refugees (<strong>Vagabonds</strong>, who move because poverty or war leaves no choice). Countries like the Philippines rely on <strong>labor export</strong> to generate billions in remittances ($14.7B), but because many contract workers are vulnerable "vagabonds" in low-wage jobs abroad, they face severe risks of abuse and weak legal protection.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: 3-PHASE MIGRATION HEALTH & SOCIAL MATRIX -->
+    <section id="sec-phases" class="section-card" data-speak-block="mod4" data-topic-id="topic-mod4" data-topic-title="Module 4: The 3 Phases of the Migration Process (Slides 58–61)">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Module 4 &bull; Slides 58 – 61</span>
+          <h2>The 3 Phases of the Migration Process (Health &amp; Social Matrix)</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" class="star-topic-btn" data-star-id="topic-mod4">&#9734; Highlight Topic</button>
+          <button type="button" class="listen-btn" data-speak-target="mod4">&#128266; Listen to Module 4</button>
+        </div>
+      </div>
+
+      <p style="font-size:14px; color:var(--text-muted); margin:0 0 18px;">
+        Slides 58–61 break migration down into a <strong>three-stage population process</strong>, showing how conditions at origin, during transit, and after arrival determine health and social outcomes.
+      </p>
+
+      <div class="grid-3">
+        <div class="box-indigo">
+          <span class="tag tag-indigo">Phase 1 &bull; Slide 59</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Premovement Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--primary-border); margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--primary);">STATUS (Baseline Factors):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Incidence and prevalence of <strong>infectious diseases</strong>.</li>
+              <li><strong>Environmental factors:</strong> geographic, weather, toxic, and political conditions.</li>
+            </ul>
+          </div>
+          <div style="background:#1e1b4b; color:#f8fafc; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#a5b4fc;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Transmission or acquisition of disease during journey or arrival.</li>
+              <li>Background levels of nutrients, toxins, violence, physical/psychosocial trauma, and natural events (extreme temperatures, storms, fires, earthquakes).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="box-amber">
+          <span class="tag tag-amber">Phase 2 &bull; Slide 60</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Journey Itself Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid #fde68a; margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--amber);">EFFECT (Transit Conditions):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><strong>Process of movement</strong> (route safety, transport conditions).</li>
+              <li><strong>Duration of movement</strong> (length of travel &amp; delays).</li>
+            </ul>
+          </div>
+          <div style="background:#451a03; color:#fef3c7; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#fcd34d;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Accidental injury or death, violence, and <strong>Post-Traumatic Stress Disorders (PTSD)</strong>.</li>
+              <li>Temporary and permanent <strong>refugee camps</strong> causing acute-to-chronic exposures to non-endemic health risks and new health determination conditions.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="box-emerald">
+          <span class="tag tag-emerald">Phase 3 &bull; Slide 61</span>
+          <h3 style="font-size:17px; margin:8px 0 10px;"><span class="hl-term">Arrival Phase</span></h3>
+          <div style="background:#fff; padding:12px; border-radius:8px; border:1px solid var(--emerald-border); margin-bottom:10px; font-size:13px;">
+            <strong style="color:var(--emerald);">EFFECT (Integration Factors):</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li><strong>Economic status</strong> at destination.</li>
+              <li><strong>Cultural practices</strong> impacting on health.</li>
+            </ul>
+          </div>
+          <div style="background:#064e3b; color:#ecfdf5; padding:12px; border-radius:8px; font-size:13px;">
+            <strong style="color:#6ee7b7;">OUTCOME:</strong>
+            <ul style="margin:6px 0 0; padding-left:18px;">
+              <li>Impacts on access to <strong>healthcare, nutrition, housing</strong>, and other social services (<strong>education, employment</strong>).</li>
+              <li>Shaped by expectations regarding access to and use of services.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE RECALL 1: SEARCHABLE GLOSSARY -->
+    <section id="sec-glossary" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Active Recall 1</span>
+          <h2>Searchable Key Terms Glossary (18 Core Terms)</h2>
+        </div>
+        <span class="tag tag-indigo" id="glossary-count">18 Terms</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="glossary-search" class="input-ctrl" style="flex:1; min-width:220px;" placeholder="Search terms, authors (Ritzer, Malkin, Shamir), or definitions..." />
+        <select id="glossary-cat" class="input-ctrl">
+          <option value="all">All Categories</option>
+          <option value="Demographics">Demographics &amp; Growth</option>
+          <option value="Mobility">Mobility &amp; Migration</option>
+          <option value="Labor & Policy">Labor &amp; Policy</option>
+          <option value="Phases">3-Phase Process</option>
+        </select>
+      </div>
+
+      <div class="grid-2" id="glossary-grid"></div>
+    </section>
+
+    <!-- ACTIVE RECALL 2: INTERACTIVE FLASHCARDS WITH MASTERY TRACKING -->
+    <section id="sec-flashcards" class="fc-stage">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.06em;">Active Recall 2</span>
+          <h2 style="color:#ffffff; font-size:22px;">Interactive Study Flashcards</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span id="fc-mastered-count" class="tag tag-emerald">Mastered: 0 / 12</span>
+          <span id="fc-counter" class="tag" style="background:rgba(255,255,255,0.16); color:#fff; font-size:13px;">Card 1 of 12</span>
+        </div>
+      </div>
+
+      <div id="fc-card" class="fc-card front" role="button" tabindex="0" aria-label="Flip flashcard">
+        <span id="fc-tag" class="tag tag-indigo" style="margin-bottom:12px;">Demographics</span>
+        <h3 id="fc-front-title" style="font-size:24px; margin-bottom:10px;">Demographic Transition</h3>
+        <p id="fc-hint" style="margin:0; font-size:13px; color:#64748b;">Click or tap card to reveal meaning &amp; slide context</p>
+        <div id="fc-back-content" class="hidden">
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--emerald); margin-bottom:4px;">Slide Definition</div>
+          <p id="fc-def" style="margin:0 0 12px; font-size:15px; font-weight:600; color:#0f172a;"></p>
+          <div style="padding-top:10px; border-top:1px solid #a7f3d0; font-size:13px; color:#334155;">
+            <strong style="color:var(--primary);">Plain-English Takeaway:</strong> <span id="fc-why"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button type="button" class="fc-btn" id="fc-prev">&larr; Previous</button>
+        <button type="button" class="fc-btn fc-btn-primary" id="fc-flip">Flip Card</button>
+        <button type="button" class="fc-btn" id="fc-master-btn">&#9734; Mark Mastered</button>
+        <button type="button" class="fc-btn" id="fc-speak">&#128266; Read Card</button>
+        <button type="button" class="fc-btn" id="fc-next">Next &rarr;</button>
+        <button type="button" class="fc-btn" id="fc-shuffle">Shuffle</button>
+      </div>
+    </section>
+
+    <!-- ACTIVE RECALL 3: STATEMENT I & STATEMENT II QUIZ -->
+    <section id="sec-quiz" class="section-card">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Active Recall 3 &bull; Exam Practice</span>
+          <h2>10-Question Statement I &amp; Statement II Quiz</h2>
+          <p style="margin:4px 0 0; font-size:13px; color:var(--text-muted);">
+            Evaluate whether <strong>Statement I</strong> and <strong>Statement II</strong> are TRUE or FALSE based on Rey R. Dela Victoria's 61-slide presentation.
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="box-indigo" style="padding:8px 14px; font-size:14px; font-weight:800; color:var(--primary);">
+            Score: <span id="quiz-score">0</span> / 10
+          </div>
+          <button type="button" id="quiz-reset" class="filter-btn">Reset Quiz</button>
+        </div>
+      </div>
+
+      <div id="quiz-container"></div>
+    </section>
+
+  </main>
+
+  <!-- STICKY BOTTOM AUDIO STUDY PLAYER -->
+  <aside class="audio-dock" aria-label="Topic Audio Narrator">
+    <div class="audio-dock-inner">
+      <div class="audio-status">
+        <span id="audio-pulse" class="pulse-dot"></span>
+        <div style="min-width:0;">
+          <div id="audio-now-title" class="audio-now-title">Topic Narrator Ready</div>
+          <div id="audio-now-sub" class="audio-now-sub">Click "Listen" on any module, flashcard, or quiz question</div>
+        </div>
+      </div>
+
+      <div class="audio-controls">
+        <button type="button" id="dock-play-pause" class="dock-btn dock-btn-play">&#9654; Read Topic</button>
+        <button type="button" id="dock-stop" class="dock-btn">&#9632; Stop</button>
+        <select id="dock-rate" class="dock-select" aria-label="Reading Speed">
+          <option value="0.85">0.85x Slow</option>
+          <option value="1" selected>1.0x Normal</option>
+          <option value="1.15">1.15x Steady</option>
+          <option value="1.3">1.3x Fast</option>
+          <option value="1.5">1.5x Rapid</option>
+        </select>
+        <select id="dock-voice" class="dock-select" aria-label="Narrator Voice">
+          <option value="">Default Voice</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <!-- SLIDE-OUT MY HIGHLIGHTS & NOTES DRAWER -->
+  <div id="highlights-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:#fde047; text-transform:uppercase;">Personal Study Notebook</div>
+          <h3 id="drawer-title" style="color:#ffffff; font-size:18px;">My Highlights &amp; Notes</h3>
+        </div>
+        <button type="button" id="close-drawer-btn" class="dock-btn">&#10005; Close</button>
+      </div>
+      <div class="drawer-actions-bar">
+        <button type="button" id="drawer-read-all" class="listen-btn listen-btn-sm">&#128266; Read My Highlights</button>
+        <button type="button" id="drawer-copy-btn" class="hdr-btn">&#128203; Copy Study Sheet</button>
+      </div>
+      <div class="drawer-body" id="drawer-content"></div>
+    </div>
+  </div>
+
+  <!-- FOCUS READER / TELEPROMPTER MODAL -->
+  <div id="reader-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:#a5b4fc; text-transform:uppercase;">Guided Focus Reader &amp; Teleprompter</div>
+          <h3 id="reader-modal-title" style="color:#ffffff; font-size:18px;">Global Population &amp; Mobility — Complete Script</h3>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="reader-play-all" class="dock-btn dock-btn-play">&#128266; Narrate All</button>
+          <button type="button" id="reader-close" class="dock-btn">&#10005; Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="reader-chunks-container"></div>
+    </div>
+  </div>
+
+  <!-- USER ACCOUNT & CLOUD SYNC MODAL -->
+  <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Cloud Sync &amp; Study Profile</div>
+          <h3 id="account-modal-title" style="color:#ffffff; font-size:18px;">Save Progress Across Devices</h3>
+        </div>
+        <button type="button" id="account-close" class="dock-btn">&#10005; Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="box-emerald" style="margin-bottom:16px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong id="profile-identity" style="font-size:14px; color:#064e3b;">Guest Study Session</strong>
+            <span id="profile-cloud-badge" class="tag tag-emerald">Auto-Saved</span>
+          </div>
+          <p id="profile-subtext" style="margin:4px 0 10px; font-size:12px; color:#047857;">
+            Your highlights, notes, starred topics, quiz scores, and flashcard mastery are saved automatically. Sign in to sync across devices.
+          </p>
+          <div class="grid-2" style="gap:8px; font-size:12px;">
+            <div style="background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #a7f3d0;">
+              <strong>Highlights:</strong> <span id="stat-hl-count">0</span> &bull; <strong>Starred:</strong> <span id="stat-star-count">0</span>
+            </div>
+            <div style="background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #a7f3d0;">
+              <strong>Quiz:</strong> <span id="stat-quiz-score">0/10</span> &bull; <strong>Cards:</strong> <span id="stat-fc-count">0/12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signed-Out Auth Forms -->
+        <div id="auth-forms-box">
+          <div class="pill-group" style="margin-bottom:12px;">
+            <button type="button" class="tab-btn active" id="auth-tab-signin">Sign In</button>
+            <button type="button" class="tab-btn" id="auth-tab-signup">Create Account</button>
+          </div>
+
+          <form id="email-auth-form">
+            <div class="auth-field">
+              <label for="auth-email">Email Address</label>
+              <input type="email" id="auth-email" class="input-ctrl" placeholder="student@example.com" required />
+            </div>
+            <div class="auth-field">
+              <label for="auth-password">Password (min 6 characters)</label>
+              <input type="password" id="auth-password" class="input-ctrl" placeholder="••••••••" required minlength="6" />
+            </div>
+            <button type="submit" id="auth-submit-btn" class="auth-btn auth-btn-primary">Sign In with Email</button>
+          </form>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0;">
+            <button type="button" id="auth-reset-pw-btn" style="background:none; border:none; color:var(--primary); font-size:12px; font-weight:700; cursor:pointer; padding:0;">Forgot password?</button>
+            <span id="auth-feedback-msg" style="font-size:12px; font-weight:600; color:var(--rose);"></span>
+          </div>
+
+          <div style="text-align:center; font-size:11px; font-weight:700; color:#94a3b8; margin:10px 0;">OR</div>
+
+          <button type="button" id="google-signin-btn" class="auth-btn auth-btn-google">
+            <span style="font-weight:900; color:#2563eb;">G</span> Continue with Google
+          </button>
+        </div>
+
+        <!-- Signed-In Actions -->
+        <div id="signed-in-actions" class="hidden" style="margin-bottom:14px;">
+          <button type="button" id="signout-btn" class="auth-btn" style="background:#fee2e2; color:#991b1b; border-color:#fecaca;">Sign Out (Return to Guest Mode)</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+          <button type="button" id="force-sync-btn" class="hdr-btn" style="border-color:var(--primary-border); color:var(--primary);">&#8635; Force Sync Now</button>
+          <button type="button" id="reset-progress-btn" class="hdr-btn" style="border-color:#fda4af; color:#be123c;">Reset Study Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong>Global Population &amp; Mobility Study Hub</strong> &bull; Synthesized from the 61-slide presentation by <strong>Rey R. Dela Victoria, MPA</strong> (MADE4Learners Framework).
+  </footer>
+
+  <!-- FIREBASE CLOUD BRIDGE (MODULE SCRIPT WITH SAFE OFFLINE/LOCAL FALLBACK) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "global-pop-mobility-2025";
+    let firebaseReady = false;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubDoc = null;
+
+    window.CloudSyncBridge = {
+      isCloudReady: () => firebaseReady && !!currentUser,
+      getUser: () => currentUser,
+      saveState: async (stateObj) => {
+        if (!firebaseReady || !db || !currentUser) return false;
+        try {
+          const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "studyProgress", "main");
+          await setDoc(ref, {
+            ...stateObj,
+            updatedAt: Date.now()
+          }, { merge: true });
+          return true;
+        } catch (err) {
+          console.warn("Firestore save fallback to local:", err);
+          return false;
+        }
+      },
+      signInEmail: async (email, password, isSignUp) => {
+        if (!firebaseReady || !auth) throw new Error("Cloud service unavailable in offline preview.");
+        if (isSignUp) {
+          return await createUserWithEmailAndPassword(auth, email, password);
+        }
+        return await signInWithEmailAndPassword(auth, email, password);
+      },
+      signInGoogle: async () => {
+        if (!firebaseReady || !auth) throw new Error("Cloud service unavailable in offline preview.");
+        const provider = new GoogleAuthProvider();
+        return await signInWithPopup(auth, provider);
+      },
+      resetPassword: async (email) => {
+        if (!firebaseReady || !auth) throw new Error("Cloud service unavailable in offline preview.");
+        await sendPasswordResetEmail(auth, email);
+      },
+      logout: async () => {
+        if (!firebaseReady || !auth) return;
+        await signOut(auth);
+        await signInAnonymously(auth);
+      }
+    };
+
+    (async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) {
+          window.dispatchEvent(new CustomEvent("cloud-auth-updated", { detail: { ready: false, user: null } }));
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        firebaseReady = true;
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (unsubDoc) {
+            unsubDoc();
+            unsubDoc = null;
+          }
+          window.dispatchEvent(new CustomEvent("cloud-auth-updated", { detail: { ready: true, user } }));
+
+          if (user && db) {
+            const ref = doc(db, "artifacts", appId, "users", user.uid, "studyProgress", "main");
+            unsubDoc = onSnapshot(ref, (snap) => {
+              if (snap.exists()) {
+                window.dispatchEvent(new CustomEvent("cloud-data-received", { detail: snap.data() }));
+              }
+            }, (err) => {
+              console.warn("Firestore snapshot listener warning:", err);
+            });
+          }
+        });
+      } catch (err) {
+        console.warn("Running in local persistence mode:", err);
+        firebaseReady = false;
+        window.dispatchEvent(new CustomEvent("cloud-auth-updated", { detail: { ready: false, user: null } }));
+      }
+    })();
+  </script>
+
+  <!-- MAIN APPLICATION LOGIC -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const STORAGE_KEY = "gpm_study_hub_state_v1";
+
+      /* -----------------------------------------------------------------------
+         1. PERSISTENT STUDY STATE (LOCALSTORAGE + FIRESTORE SYNC)
+      ----------------------------------------------------------------------- */
+      let studyState = {
+        highlights: [], // { id, containerId, text, color, note, createdAt }
+        starredTopics: [], // array of topicIds
+        quizAnswers: new Array(10).fill(null),
+        masteredCards: [] // array of flashcard terms
+      };
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.highlights)) studyState.highlights = parsed.highlights;
+            if (Array.isArray(parsed.starredTopics)) studyState.starredTopics = parsed.starredTopics;
+            if (Array.isArray(parsed.quizAnswers) && parsed.quizAnswers.length === 10) {
+              studyState.quizAnswers = parsed.quizAnswers;
+            }
+            if (Array.isArray(parsed.masteredCards)) studyState.masteredCards = parsed.masteredCards;
+          }
+        } catch (e) {
+          console.warn("Local storage load skipped:", e);
+        }
+      }
+
+      const syncPill = document.getElementById("sync-status-pill");
+      function setSyncStatus(mode, label) {
+        syncPill.className = "sync-pill" + (mode ? " " + mode : "");
+        syncPill.textContent = label;
+      }
+
+      async function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(studyState));
+        } catch (e) {
+          console.warn("Local save warning:", e);
+        }
+        updateStatsUI();
+
+        if (window.CloudSyncBridge && window.CloudSyncBridge.isCloudReady()) {
+          setSyncStatus("syncing", "Saving...");
+          const ok = await window.CloudSyncBridge.saveState(studyState);
+          setSyncStatus(ok ? "" : "offline", ok ? "Cloud Synced" : "Local Saved");
+        } else {
+          setSyncStatus("offline", "Local Saved");
+        }
+      }
+
+      loadLocalState();
+
+      window.addEventListener("cloud-data-received", function (e) {
+        const remote = e.detail;
+        if (!remote) return;
+        if (Array.isArray(remote.highlights)) studyState.highlights = remote.highlights;
+        if (Array.isArray(remote.starredTopics)) studyState.starredTopics = remote.starredTopics;
+        if (Array.isArray(remote.quizAnswers) && remote.quizAnswers.length === 10) {
+          studyState.quizAnswers = remote.quizAnswers;
+        }
+        if (Array.isArray(remote.masteredCards)) studyState.masteredCards = remote.masteredCards;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(studyState));
+        } catch (err) {}
+        applyStarredTopicsUI();
+        reapplyAllTextHighlights();
+        renderFlashcard();
+        renderQuiz();
+        renderHighlightsDrawer();
+        updateStatsUI();
+        setSyncStatus("", "Cloud Synced");
+      });
+
+      /* -----------------------------------------------------------------------
+         2. USER AUTHENTICATION & ACCOUNT MODAL UI
+      ----------------------------------------------------------------------- */
+      const accountModal = document.getElementById("account-modal");
+      const accountBtnLabel = document.getElementById("account-btn-label");
+      const profileIdentity = document.getElementById("profile-identity");
+      const profileSubtext = document.getElementById("profile-subtext");
+      const profileCloudBadge = document.getElementById("profile-cloud-badge");
+      const authFormsBox = document.getElementById("auth-forms-box");
+      const signedInActions = document.getElementById("signed-in-actions");
+      const authFeedbackMsg = document.getElementById("auth-feedback-msg");
+      let isSignUpMode = false;
+
+      window.addEventListener("cloud-auth-updated", function (e) {
+        const { ready, user } = e.detail || {};
+        if (ready && user && !user.isAnonymous) {
+          const name = user.displayName || user.email || "Signed-In Student";
+          accountBtnLabel.textContent = name.split("@")[0];
+          profileIdentity.textContent = name;
+          profileSubtext.textContent = "Signed in (" + (user.email || "Google Account") + "). All highlights and scores sync automatically across devices.";
+          profileCloudBadge.textContent = "Cloud Sync Active";
+          authFormsBox.classList.add("hidden");
+          signedInActions.classList.remove("hidden");
+          setSyncStatus("", "Cloud Synced");
+          persistState();
+        } else if (ready && user && user.isAnonymous) {
+          accountBtnLabel.textContent = "Guest";
+          profileIdentity.textContent = "Guest Cloud Session";
+          profileSubtext.textContent = "Your progress is saved in this browser and temporary guest cloud. Sign in with Email or Google to access across other devices.";
+          profileCloudBadge.textContent = "Guest Session";
+          authFormsBox.classList.remove("hidden");
+          signedInActions.classList.add("hidden");
+          setSyncStatus("", "Guest Synced");
+        } else {
+          accountBtnLabel.textContent = "Guest";
+          profileIdentity.textContent = "Offline / Local Study Session";
+          profileSubtext.textContent = "All highlights, notes, quiz scores, and flashcards are saved safely in your browser storage.";
+          profileCloudBadge.textContent = "Local Storage";
+          authFormsBox.classList.remove("hidden");
+          signedInActions.classList.add("hidden");
+          setSyncStatus("offline", "Local Saved");
+        }
+      });
+
+      document.getElementById("open-account-btn").addEventListener("click", function () {
+        updateStatsUI();
+        authFeedbackMsg.textContent = "";
+        accountModal.classList.remove("hidden");
+      });
+
+      document.getElementById("account-close").addEventListener("click", function () {
+        accountModal.classList.add("hidden");
+      });
+
+      accountModal.addEventListener("click", function (e) {
+        if (e.target === accountModal) accountModal.classList.add("hidden");
+      });
+
+      const authTabSignin = document.getElementById("auth-tab-signin");
+      const authTabSignup = document.getElementById("auth-tab-signup");
+      const authSubmitBtn = document.getElementById("auth-submit-btn");
+
+      authTabSignin.addEventListener("click", function () {
+        isSignUpMode = false;
+        authTabSignin.classList.add("active");
+        authTabSignup.classList.remove("active");
+        authSubmitBtn.textContent = "Sign In with Email";
+        authFeedbackMsg.textContent = "";
+      });
+
+      authTabSignup.addEventListener("click", function () {
+        isSignUpMode = true;
+        authTabSignup.classList.add("active");
+        authTabSignin.classList.remove("active");
+        authSubmitBtn.textContent = "Create Account & Sync";
+        authFeedbackMsg.textContent = "";
+      });
+
+      document.getElementById("email-auth-form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const email = document.getElementById("auth-email").value.trim();
+        const password = document.getElementById("auth-password").value;
+        authFeedbackMsg.textContent = "Connecting...";
+        try {
+          await window.CloudSyncBridge.signInEmail(email, password, isSignUpMode);
+          authFeedbackMsg.textContent = "";
+          showToast(isSignUpMode ? "Account created! Progress synced." : "Signed in! Progress synced.");
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message || "Authentication failed.";
+        }
+      });
+
+      document.getElementById("google-signin-btn").addEventListener("click", async function () {
+        authFeedbackMsg.textContent = "Opening Google Sign-In...";
+        try {
+          await window.CloudSyncBridge.signInGoogle();
+          authFeedbackMsg.textContent = "";
+          showToast("Signed in with Google!");
+        } catch (err) {
+          authFeedbackMsg.textContent = err.message || "Google sign-in unavailable.";
+        }
+      });
+
+      document.getElementById("auth-reset-pw-btn").addEventListener("click", async function () {
+        const email = document.getElementById("auth-email").value.trim();
+        if (!email) {
+          authFeedbackMsg.textContent = "Enter your email above first.";
+          return;
+        }
+        try {
+          await window.CloudSyncBridge.resetPassword(email);
+          authFeedbackMsg.style.color = "#047857";
+          authFeedbackMsg.textContent = "Password reset email sent!";
+        } catch (err) {
+          authFeedbackMsg.style.color = "#be123c";
+          authFeedbackMsg.textContent = err.message || "Could not send reset email.";
+        }
+      });
+
+      document.getElementById("signout-btn").addEventListener("click", async function () {
+        try {
+          await window.CloudSyncBridge.logout();
+          showToast("Signed out. Switched to Guest mode.");
+        } catch (err) {
+          showToast("Signed out locally.");
+        }
+      });
+
+      document.getElementById("force-sync-btn").addEventListener("click", async function () {
+        await persistState();
+        showToast("Study progress synced!");
+      });
+
+      let confirmResetPending = false;
+      const resetProgressBtn = document.getElementById("reset-progress-btn");
+      resetProgressBtn.addEventListener("click", async function () {
+        if (!confirmResetPending) {
+          confirmResetPending = true;
+          resetProgressBtn.textContent = "Click Again to Confirm Reset";
+          setTimeout(function () {
+            confirmResetPending = false;
+            resetProgressBtn.textContent = "Reset Study Progress";
+          }, 4000);
+          return;
+        }
+        confirmResetPending = false;
+        resetProgressBtn.textContent = "Reset Study Progress";
+        studyState = {
+          highlights: [],
+          starredTopics: [],
+          quizAnswers: new Array(10).fill(null),
+          masteredCards: []
+        };
+        clearAllUserHighlightMarks();
+        applyStarredTopicsUI();
+        renderFlashcard();
+        renderQuiz();
+        renderHighlightsDrawer();
+        await persistState();
+        showToast("All study progress has been reset.");
+      });
+
+      /* -----------------------------------------------------------------------
+         3. TOAST HELPER
+      ----------------------------------------------------------------------- */
+      const toastEl = document.getElementById("app-toast");
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(toastEl._timer);
+        toastEl._timer = setTimeout(function () {
+          toastEl.classList.add("hidden");
+        }, 4000);
+      }
+
+      /* -----------------------------------------------------------------------
+         4. STARRED PRIORITY TOPICS
+      ----------------------------------------------------------------------- */
+      function applyStarredTopicsUI() {
+        document.querySelectorAll("[data-star-id]").forEach(function (btn) {
+          const id = btn.getAttribute("data-star-id");
+          const card = document.querySelector('[data-topic-id="' + id + '"]');
+          const isStarred = studyState.starredTopics.indexOf(id) !== -1;
+          if (isStarred) {
+            btn.classList.add("starred");
+            btn.innerHTML = "&#9733; Starred";
+            if (card) card.classList.add("topic-starred");
+          } else {
+            btn.classList.remove("starred");
+            btn.innerHTML = btn.textContent.indexOf("Subtopic") !== -1 ? "&#9734; Highlight Subtopic" :
+                            (btn.textContent.indexOf("Topic") !== -1 ? "&#9734; Highlight Topic" : "&#9734; Star");
+            if (card) card.classList.remove("topic-starred");
+          }
+        });
+      }
+
+      document.querySelectorAll("[data-star-id]").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-star-id");
+          const idx = studyState.starredTopics.indexOf(id);
+          if (idx === -1) {
+            studyState.starredTopics.push(id);
+            showToast("Topic starred & saved to My Highlights!");
+          } else {
+            studyState.starredTopics.splice(idx, 1);
+          }
+          applyStarredTopicsUI();
+          renderHighlightsDrawer();
+          persistState();
+        });
+      });
+
+      applyStarredTopicsUI();
+
+      /* -----------------------------------------------------------------------
+         5. CUSTOM 4-COLOR TEXT HIGHLIGHTER & NOTES SYSTEM
+      ----------------------------------------------------------------------- */
+      const hlPopover = document.getElementById("hl-popover");
+      const hlNoteInput = document.getElementById("hl-note-input");
+      const hlInspectPopover = document.getElementById("hl-inspect-popover");
+      let pendingSelectionRange = null;
+      let pendingSelectionText = "";
+      let pendingContainerId = "study-content-root";
+      let inspectingHighlightId = null;
+
+      function hidePopovers() {
+        hlPopover.classList.add("hidden");
+        hlInspectPopover.classList.add("hidden");
+        pendingSelectionRange = null;
+        inspectingHighlightId = null;
+      }
+
+      document.getElementById("hl-pop-close").addEventListener("click", hidePopovers);
+      document.getElementById("hl-inspect-close").addEventListener("click", hidePopovers);
+
+      function handleTextSelection(e) {
+        if (hlPopover.contains(e.target) || hlInspectPopover.contains(e.target)) return;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+        const text = sel.toString().replace(/\s+/g, " ").trim();
+        if (text.length < 4 || text.length > 600) return;
+
+        const range = sel.getRangeAt(0);
+        const common = range.commonAncestorContainer.nodeType === 1
+          ? range.commonAncestorContainer
+          : range.commonAncestorContainer.parentElement;
+
+        const inStudy = document.getElementById("study-content-root").contains(common);
+        const inReader = document.getElementById("reader-chunks-container").contains(common);
+        if (!inStudy && !inReader) return;
+
+        const sectionEl = common.closest("[data-topic-id]") || common.closest("section");
+        pendingContainerId = sectionEl ? (sectionEl.getAttribute("data-topic-id") || sectionEl.id || "study-content-root") : "study-content-root";
+        pendingSelectionRange = range.cloneRange();
+        pendingSelectionText = text;
+        hlNoteInput.value = "";
+
+        const rect = range.getBoundingClientRect();
+        const topPos = Math.min(window.innerHeight - 135, Math.max(70, rect.bottom + 8));
+        const leftPos = Math.min(window.innerWidth - 295, Math.max(12, rect.left));
+        hlPopover.style.top = topPos + "px";
+        hlPopover.style.left = leftPos + "px";
+        hlInspectPopover.classList.add("hidden");
+        hlPopover.classList.remove("hidden");
+      }
+
+      document.addEventListener("mouseup", handleTextSelection);
+      document.addEventListener("touchend", function (e) {
+        setTimeout(function () { handleTextSelection(e); }, 50);
+      });
+
+      function wrapTextMatchInElement(rootEl, hlItem) {
+        if (!rootEl || !hlItem || !hlItem.text) return false;
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.parentElement && node.parentElement.closest("mark.user-hl, script, style, button")) continue;
+          const idx = node.nodeValue.indexOf(hlItem.text);
+          if (idx !== -1) {
+            try {
+              const r = document.createRange();
+              r.setStart(node, idx);
+              r.setEnd(node, idx + hlItem.text.length);
+              const mark = document.createElement("mark");
+              mark.className = "user-hl user-hl-" + hlItem.color;
+              mark.setAttribute("data-hl-id", hlItem.id);
+              r.surroundContents(mark);
+              return true;
+            } catch (err) {
+              return false;
+            }
+          }
+        }
+        return false;
+      }
+
+      function clearAllUserHighlightMarks() {
+        document.querySelectorAll("mark.user-hl").forEach(function (mark) {
+          const parent = mark.parentNode;
+          while (mark.firstChild) {
+            parent.insertBefore(mark.firstChild, mark);
+          }
+          parent.removeChild(mark);
+          parent.normalize();
+        });
+      }
+
+      function reapplyAllTextHighlights() {
+        clearAllUserHighlightMarks();
+        studyState.highlights.forEach(function (hl) {
+          const targetContainer = document.querySelector('[data-topic-id="' + hl.containerId + '"]')
+            || document.getElementById(hl.containerId)
+            || document.getElementById("study-content-root");
+          const applied = wrapTextMatchInElement(targetContainer, hl);
+          if (!applied) {
+            wrapTextMatchInElement(document.getElementById("study-content-root"), hl);
+          }
+        });
+      }
+
+      document.querySelectorAll("[data-pen]").forEach(function (penBtn) {
+        penBtn.addEventListener("click", function () {
+          if (!pendingSelectionText) return;
+          const color = penBtn.getAttribute("data-pen");
+          const note = hlNoteInput.value.trim();
+          const newHl = {
+            id: "hl_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            containerId: pendingContainerId,
+            text: pendingSelectionText,
+            color: color,
+            note: note,
+            createdAt: Date.now()
+          };
+
+          let wrappedLive = false;
+          if (pendingSelectionRange) {
+            try {
+              const mark = document.createElement("mark");
+              mark.className = "user-hl user-hl-" + color;
+              mark.setAttribute("data-hl-id", newHl.id);
+              pendingSelectionRange.surroundContents(mark);
+              wrappedLive = true;
+            } catch (err) {
+              wrappedLive = false;
+            }
+          }
+
+          studyState.highlights.unshift(newHl);
+          if (!wrappedLive) {
+            reapplyAllTextHighlights();
+          }
+          window.getSelection().removeAllRanges();
+          hidePopovers();
+          renderHighlightsDrawer();
+          persistState();
+          showToast("Highlight saved to My Highlights!");
+        });
+      });
+
+      document.addEventListener("click", function (e) {
+        const mark = e.target.closest("mark.user-hl");
+        if (!mark) return;
+        e.stopPropagation();
+        const hlId = mark.getAttribute("data-hl-id");
+        const found = studyState.highlights.find(function (h) { return h.id === hlId; });
+        if (!found) return;
+
+        inspectingHighlightId = hlId;
+        const colorLabels = {
+          yellow: "Key Idea (Yellow)",
+          green: "Stat / Data (Green)",
+          blue: "Definition (Blue)",
+          pink: "Exam Alert (Pink)"
+        };
+        document.getElementById("hl-inspect-type").textContent = colorLabels[found.color] || "Saved Highlight";
+        document.getElementById("hl-inspect-text").textContent = '"' + found.text + '"';
+        document.getElementById("hl-inspect-note").textContent = found.note ? ("Note: " + found.note) : "";
+
+        const rect = mark.getBoundingClientRect();
+        hlInspectPopover.style.top = Math.min(window.innerHeight - 140, Math.max(70, rect.bottom + 8)) + "px";
+        hlInspectPopover.style.left = Math.min(window.innerWidth - 295, Math.max(12, rect.left)) + "px";
+        hlPopover.classList.add("hidden");
+        hlInspectPopover.classList.remove("hidden");
+      });
+
+      document.getElementById("hl-inspect-delete").addEventListener("click", function () {
+        if (!inspectingHighlightId) return;
+        studyState.highlights = studyState.highlights.filter(function (h) { return h.id !== inspectingHighlightId; });
+        reapplyAllTextHighlights();
+        hidePopovers();
+        renderHighlightsDrawer();
+        persistState();
+        showToast("Highlight removed.");
+      });
+
+      reapplyAllTextHighlights();
+
+      /* -----------------------------------------------------------------------
+         6. MY HIGHLIGHTS & NOTES DRAWER
+      ----------------------------------------------------------------------- */
+      const highlightsDrawer = document.getElementById("highlights-drawer");
+      const drawerContent = document.getElementById("drawer-content");
+      const hlDrawerBadge = document.getElementById("hl-drawer-badge");
+
+      function updateStatsUI() {
+        const totalBadge = studyState.highlights.length + studyState.starredTopics.length;
+        hlDrawerBadge.textContent = String(totalBadge);
+        document.getElementById("stat-hl-count").textContent = String(studyState.highlights.length);
+        document.getElementById("stat-star-count").textContent = String(studyState.starredTopics.length);
+        let qScore = 0;
+        studyState.quizAnswers.forEach(function (ans, idx) {
+          if (ans !== null && quizQuestions[idx] && ans === quizQuestions[idx].answer) qScore++;
+        });
+        document.getElementById("stat-quiz-score").textContent = qScore + "/10";
+        document.getElementById("stat-fc-count").textContent = studyState.masteredCards.length + "/12";
+      }
+
+      function renderHighlightsDrawer() {
+        updateStatsUI();
+        drawerContent.innerHTML = "";
+
+        // Section A: Starred Topics
+        const starHeader = document.createElement("h4");
+        starHeader.style.fontSize = "13px";
+        starHeader.style.textTransform = "uppercase";
+        starHeader.style.color = "#92400e";
+        starHeader.textContent = "\u2605 Starred Priority Topics (" + studyState.starredTopics.length + ")";
+        drawerContent.appendChild(starHeader);
+
+        if (studyState.starredTopics.length === 0) {
+          const emptyStar = document.createElement("p");
+          emptyStar.style.margin = "0";
+          emptyStar.style.fontSize = "12.5px";
+          emptyStar.style.color = "#64748b";
+          emptyStar.textContent = "Click 'Highlight Topic' or 'Star' on any module card to pin key lessons here.";
+          drawerContent.appendChild(emptyStar);
+        } else {
+          studyState.starredTopics.forEach(function (tid) {
+            const el = document.querySelector('[data-topic-id="' + tid + '"]');
+            const title = el ? (el.getAttribute("data-topic-title") || tid) : tid;
+
+            const card = document.createElement("div");
+            card.className = "box-amber";
+            card.style.padding = "12px";
+
+            const t = document.createElement("div");
+            t.style.fontWeight = "700";
+            t.style.fontSize = "13px";
+            t.style.marginBottom = "8px";
+            t.textContent = title;
+
+            const btnRow = document.createElement("div");
+            btnRow.style.display = "flex";
+            btnRow.style.gap = "6px";
+
+            const jumpBtn = document.createElement("button");
+            jumpBtn.type = "button";
+            jumpBtn.className = "listen-btn listen-btn-sm";
+            jumpBtn.textContent = "Jump & Listen";
+            jumpBtn.addEventListener("click", function () {
+              highlightsDrawer.classList.add("hidden");
+              if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "start" });
+                const speakId = el.getAttribute("data-speak-block") || (el.closest("[data-speak-block]") && el.closest("[data-speak-block]").getAttribute("data-speak-block"));
+                if (speakId) speakSectionById(speakId);
+              }
+            });
+
+            const unstarBtn = document.createElement("button");
+            unstarBtn.type = "button";
+            unstarBtn.className = "hdr-btn";
+            unstarBtn.style.fontSize = "11px";
+            unstarBtn.textContent = "Remove";
+            unstarBtn.addEventListener("click", function () {
+              studyState.starredTopics = studyState.starredTopics.filter(function (x) { return x !== tid; });
+              applyStarredTopicsUI();
+              renderHighlightsDrawer();
+              persistState();
+            });
+
+            btnRow.appendChild(jumpBtn);
+            btnRow.appendChild(unstarBtn);
+            card.appendChild(t);
+            card.appendChild(btnRow);
+            drawerContent.appendChild(card);
+          });
+        }
+
+        // Section B: Custom Highlighted Passages
+        const hlHeader = document.createElement("h4");
+        hlHeader.style.fontSize = "13px";
+        hlHeader.style.textTransform = "uppercase";
+        hlHeader.style.color = "#3730a3";
+        hlHeader.style.marginTop = "8px";
+        hlHeader.textContent = "\uD83D\uDD8D Saved Text Highlights (" + studyState.highlights.length + ")";
+        drawerContent.appendChild(hlHeader);
+
+        if (studyState.highlights.length === 0) {
+          const emptyHl = document.createElement("p");
+          emptyHl.style.margin = "0";
+          emptyHl.style.fontSize = "12.5px";
+          emptyHl.style.color = "#64748b";
+          emptyHl.textContent = "Select any text on the page with your mouse or finger to highlight it in Yellow, Green, Blue, or Pink.";
+          drawerContent.appendChild(emptyHl);
+        } else {
+          const borderColors = {
+            yellow: "#eab308",
+            green: "#16a34a",
+            blue: "#2563eb",
+            pink: "#e11d48"
+          };
+          studyState.highlights.forEach(function (hl) {
+            const card = document.createElement("div");
+            card.className = "box";
+            card.style.padding = "12px";
+            card.style.borderLeft = "4px solid " + (borderColors[hl.color] || "#eab308");
+
+            const quote = document.createElement("p");
+            quote.style.margin = "0 0 6px";
+            quote.style.fontSize = "13px";
+            quote.style.fontStyle = "italic";
+            quote.textContent = '"' + hl.text + '"';
+            card.appendChild(quote);
+
+            if (hl.note) {
+              const noteEl = document.createElement("div");
+              noteEl.style.fontSize = "12px";
+              noteEl.style.fontWeight = "700";
+              noteEl.style.color = "#047857";
+              noteEl.style.marginBottom = "8px";
+              noteEl.textContent = "Note: " + hl.note;
+              card.appendChild(noteEl);
+            }
+
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.gap = "6px";
+
+            const readBtn = document.createElement("button");
+            readBtn.type = "button";
+            readBtn.className = "listen-btn listen-btn-sm";
+            readBtn.textContent = "\uD83D\uDD0A Listen";
+            readBtn.addEventListener("click", function () {
+              speakItems([{
+                title: "Saved Highlight",
+                text: hl.text + (hl.note ? ". Study note: " + hl.note : "")
+              }]);
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "hdr-btn";
+            delBtn.style.fontSize = "11px";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", function () {
+              studyState.highlights = studyState.highlights.filter(function (x) { return x.id !== hl.id; });
+              reapplyAllTextHighlights();
+              renderHighlightsDrawer();
+              persistState();
+            });
+
+            row.appendChild(readBtn);
+            row.appendChild(delBtn);
+            card.appendChild(row);
+            drawerContent.appendChild(card);
+          });
+        }
+      }
+
+      document.getElementById("open-drawer-btn").addEventListener("click", function () {
+        renderHighlightsDrawer();
+        highlightsDrawer.classList.remove("hidden");
+      });
+
+      document.getElementById("close-drawer-btn").addEventListener("click", function () {
+        highlightsDrawer.classList.add("hidden");
+      });
+
+      highlightsDrawer.addEventListener("click", function (e) {
+        if (e.target === highlightsDrawer) highlightsDrawer.classList.add("hidden");
+      });
+
+      document.getElementById("drawer-read-all").addEventListener("click", function () {
+        if (studyState.highlights.length === 0) {
+          showToast("No text highlights saved yet.");
+          return;
+        }
+        const items = studyState.highlights.map(function (hl, idx) {
+          return {
+            title: "Highlight " + (idx + 1),
+            text: hl.text + (hl.note ? ". Study note: " + hl.note : "")
+          };
+        });
+        speakItems(items);
+      });
+
+      document.getElementById("drawer-copy-btn").addEventListener("click", function () {
+        let lines = ["GLOBAL POPULATION & MOBILITY — MY STUDY SHEET", "=============================================="];
+        if (studyState.starredTopics.length > 0) {
+          lines.push("\nSTARRED PRIORITY TOPICS:");
+          studyState.starredTopics.forEach(function (tid) {
+            const el = document.querySelector('[data-topic-id="' + tid + '"]');
+            lines.push("- " + (el ? el.getAttribute("data-topic-title") : tid));
+          });
+        }
+        if (studyState.highlights.length > 0) {
+          lines.push("\nSAVED HIGHLIGHTS & NOTES:");
+          studyState.highlights.forEach(function (hl, i) {
+            lines.push((i + 1) + '. "' + hl.text + '"' + (hl.note ? " [Note: " + hl.note + "]" : ""));
+          });
+        }
+        if (studyState.starredTopics.length === 0 && studyState.highlights.length === 0) {
+          lines.push("\nNo highlights or starred topics saved yet.");
+        }
+
+        const ta = document.createElement("textarea");
+        ta.value = lines.join("\n");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Study sheet copied to clipboard!");
+        } catch (err) {
+          showToast("Unable to copy automatically.");
+        }
+        document.body.removeChild(ta);
+      });
+
+      renderHighlightsDrawer();
+
+      /* -----------------------------------------------------------------------
+         7. TEXT-TO-SPEECH (TTS) AUDIO STUDY NARRATOR & FOCUS READER
+      ----------------------------------------------------------------------- */
+      const lessonScript = [
+        {
+          id: "overview",
+          title: "Overview & Learning Objectives (Slides 1 to 3)",
+          text: "Global Population and Mobility, lecture framework by Rey R. Dela Victoria, M.P.A. This topic covers three learning objectives. First, explain the theory of demographic transition as it affects global population. Second, analyze the political, economic, cultural, and social factors underlying the global movements of people. Third, explain the costs and benefits of the country's labor export policy."
+        },
+        {
+          id: "mod1",
+          title: "Module 1: Population, Overpopulation & Demographic Transition (Slides 4 to 18)",
+          text: "Module 1: Population, Overpopulation, and Demographic Transition. According to the Oxford English Dictionary 2010, population is the number of people living in a particular place. As of April 20, 2025, world population is estimated at 8 billion, 218 million, 295 thousand, 976 people. Overpopulation occurs when a species population exceeds the carrying capacity of its ecological niche, caused by an increase in births or fertility rate, a decline in mortality rate, an increase in immigration, or an unsustainable biome and depletion of resources. India is the world's most populous nation at over 1.46 billion, growing from 350 million people 69 years ago, followed by China at 1.416 billion, the United States at 346 million, and the Philippines at rank 14 with 116.78 million people. From 1950 to 2050, world population rose from 3 billion in 1959 to 8 billion in the 2020s, and is projected to reach 9 billion by 2042 before stabilizing late in the 21st century. Demographic transition is a singular historical period during which fertility and mortality rates decline from high levels to low levels. While the outline is the same for all countries, pace and timing vary, creating an enormous gap in life expectancy between Japan and the West on one hand, and the rest of the world on the other, as noted by Shigeyuki and colleagues in 2002. Rapid population growth strains the land's producing capacity and accelerates climate change through higher energy demands, though human population is also a valuable resource that creates technology as a coping mechanism."
+        },
+        {
+          id: "guide1",
+          title: "Plain-English Guide 1: Why Demographic Transition Matters",
+          text: "Plain-English Guide: Overpopulation is about resource carrying capacity, not just headcount. Western nations and Japan entered the demographic transition early and now face aging populations, while developing nations entered later and experienced youth booms that drive job demand and global migration."
+        },
+        {
+          id: "mod2",
+          title: "Module 2: Advantages & Disadvantages of Population Growth (Slides 19 to 28)",
+          text: "Module 2: Advantages and Disadvantages of Population Growth. On the positive side, more people fuel industrial, medical, and agricultural innovation—such as antiretroviral medicines like Atripla, vaccines, surgery, and greenhouse farming—as well as economic growth, because more consumers create a happier economy. On the negative side, rapid growth causes food shortages with more mouths to feed, property shortages where greater space is needed and housing becomes unaffordable, and aging dependency. Measured by the old-age dependency ratio of people aged 65 and older divided by working-age people aged 15 to 64, the European Union 27 drops from 4 working-age people per senior in 2010 to only 2 working-age people per senior by 2060. Finally, the Rohingya tribe case talk illustrates how ethnic persecution and statelessness force mass cross-border displacement."
+        },
+        {
+          id: "guide2",
+          title: "Plain-English Guide 2: Aging Dependency & Labor Gaps",
+          text: "Plain-English Guide: When a country reaches low birth rates and high life expectancy, the ratio in the European Union drops from 4 workers per retiree in 2010 down to only 2 workers per retiree by 2060. Half as many taxpayers must support pensions and healthcare, which explains why developed countries rely on migrant workers."
+        },
+        {
+          id: "mod3",
+          title: "Module 3: Mobility, Migration Drivers & Global Categories (Slides 29 to 57)",
+          text: "Module 3: Mobility, Migration Drivers, and Global Categories. Immigration is the movement of people into an area, while emigration is the movement of people out of an area. Mobility refers to movement from place to place, job to job, or social class to social class, whereas population mobility, or migration, is a geographic change in usual residence with the intention of staying permanently or for a long period. Internal migration happens within a country, including rural-urban migration in developing countries and counter-urbanisation in developed countries where people leave large cities for quality of life. International migration crosses national borders, and according to the Human Development Report, 1 out of every 7 people lives outside their country or region of origin. Contemporary migration features globalization of migration, rising volume across all regions, growing diversity, an increasing portion of women, mobility of highly qualified workers, and socio-economic change in newly industrialized countries. People migrate either voluntarily to improve wellbeing and freedom, or through forced migration due to war, civil unrest, or natural disasters. Sociologist George Ritzer in 2015 calls privileged voluntary movers Tourists, because they move because they want to and can afford it, and forced or desperate movers Vagabonds, because they move because they have to. The five major types of migration are: First, Contract Migration and Guest Workers, driven by push factors like lack of employment at home and pull factors like jobs abroad. According to Malkin 2007, remittance leaders include India at 24.5 billion dollars, China at 21.1 billion dollars, and the Philippines at 14.7 billion dollars. However, migrant workers—such as over half a million foreign-born domestic workers in Saudi Arabia—face severe risks of unpaid wages, overwork, and abuse, while states restrict migration due to Westphalian sovereignty, workforce loss noted by Shamir 2005, local conflict, terrorism concerns, and border fences such as on the U.S.-Mexico border. Second, Resettlement Migration, where families settle permanently abroad for a better quality of life or family reunion. Third, Business Migration, driven by Transnational Corporations like Nike and Volkswagen moving executives and professionals internationally. Fourth, Student Migration, distinguishing full-degree foreign students—hosted 35 percent by the United States and 20 percent by the United Kingdom—from credit-mobile exchange students like those in the E.U. Erasmus program. Fifth, Refugees and Forced Migration, including internally displaced people. In the Syrian refugee crisis, out of a pre-war population of 22 million, 13.5 million needed humanitarian aid, over 6 million were internally displaced, and around 5 million fled abroad, mainly to Turkey, Lebanon, and Jordan. Similarly, Hungary accepted refugees of Hungarian ancestry from crisis-hit Venezuela. Granting refugees the right to work, health, and education allows them to integrate quickly and become productive members of host societies."
+        },
+        {
+          id: "guide3",
+          title: "Plain-English Guide 3: Tourists, Vagabonds & Labor Export",
+          text: "Plain-English Guide: Ritzer's contrast between Tourists and Vagabonds captures the central dilemma of labor export policy. While overseas remittances bring 14.7 billion dollars into the Philippines, low-wage contract workers abroad often lack legal protection and face exploitation."
+        },
+        {
+          id: "mod4",
+          title: "Module 4: The 3 Phases of the Migration Process (Slides 58 to 61)",
+          text: "Module 4: The Three Phases of the Migration Process. Phase 1 is the Premovement Phase, where baseline infectious diseases and geographic, weather, toxic, and political conditions shape disease transmission, nutrient levels, and physical or psychosocial trauma. Phase 2 is the Journey Itself Phase, where the process and duration of movement and temporary or permanent refugee camps can lead to accidental injury, death, violence, post-traumatic stress disorder, and exposure to non-endemic health risks. Phase 3 is the Arrival Phase, where economic status and cultural practices at the destination determine access to healthcare, nutrition, housing, education, and employment."
+        }
+      ];
+
+      const speechSupported = ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined");
+      const audioPulse = document.getElementById("audio-pulse");
+      const audioNowTitle = document.getElementById("audio-now-title");
+      const audioNowSub = document.getElementById("audio-now-sub");
+      const dockPlayPause = document.getElementById("dock-play-pause");
+      const dockStop = document.getElementById("dock-stop");
+      const dockRate = document.getElementById("dock-rate");
+      const dockVoice = document.getElementById("dock-voice");
+
+      let availableVoices = [];
+      let speechQueue = [];
+      let queueIndex = 0;
+      let isSpeaking = false;
+      let isPaused = false;
+
+      function populateVoices() {
+        if (!speechSupported) return;
+        availableVoices = window.speechSynthesis.getVoices() || [];
+        const currentVal = dockVoice.value;
+        dockVoice.innerHTML = '<option value="">Default Voice</option>';
+        availableVoices.forEach(function (v, idx) {
+          if (v.lang && v.lang.toLowerCase().indexOf("en") === 0) {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = v.name.replace(/Microsoft |Google /g, "");
+            dockVoice.appendChild(opt);
+          }
+        });
+        if (currentVal) dockVoice.value = currentVal;
+      }
+
+      if (speechSupported) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function clearVisualHighlights() {
+        document.querySelectorAll(".speaking-active").forEach(function (el) {
+          el.classList.remove("speaking-active");
+        });
+        document.querySelectorAll(".active-chunk").forEach(function (el) {
+          el.classList.remove("active-chunk");
+        });
+      }
+
+      function stopSpeech() {
+        if (speechSupported) {
+          window.speechSynthesis.cancel();
+        }
+        speechQueue = [];
+        queueIndex = 0;
+        isSpeaking = false;
+        isPaused = false;
+        audioPulse.classList.remove("live");
+        dockPlayPause.innerHTML = "&#9654; Read Topic";
+        audioNowTitle.textContent = "Topic Narrator Ready";
+        audioNowSub.textContent = "Click 'Listen' on any module, flashcard, or quiz question";
+        clearVisualHighlights();
+      }
+
+      function highlightActiveItem(item) {
+        clearVisualHighlights();
+        if (item.blockId) {
+          const block = document.querySelector('[data-speak-block="' + item.blockId + '"]');
+          if (block) block.classList.add("speaking-active");
+          const chunk = document.querySelector('[data-reader-chunk="' + item.blockId + '"]');
+          if (chunk) chunk.classList.add("active-chunk");
+        }
+        if (item.domEl) {
+          item.domEl.classList.add("speaking-active");
+        }
+      }
+
+      function playQueueStep() {
+        if (queueIndex >= speechQueue.length) {
+          stopSpeech();
+          audioNowTitle.textContent = "Finished Reading";
+          return;
+        }
+
+        const item = speechQueue[queueIndex];
+        audioNowTitle.textContent = "Reading: " + item.title;
+        audioNowSub.textContent = item.text;
+        audioPulse.classList.add("live");
+        dockPlayPause.innerHTML = "&#10074;&#10074; Pause";
+        highlightActiveItem(item);
+
+        if (!speechSupported) {
+          showToast("Speech synthesis is restricted in this frame—opening Guided Focus Reader.");
+          openReaderModal(item.blockId || "overview");
+          stopSpeech();
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(item.text);
+          utter.rate = parseFloat(dockRate.value) || 1.0;
+          if (dockVoice.value !== "" && availableVoices[parseInt(dockVoice.value, 10)]) {
+            utter.voice = availableVoices[parseInt(dockVoice.value, 10)];
+          }
+          utter.onend = function () {
+            if (isSpeaking && !isPaused) {
+              queueIndex++;
+              playQueueStep();
+            }
+          };
+          utter.onerror = function () {
+            if (isSpeaking) {
+              showToast("Audio playback unavailable here. Use Focus Reader to read step-by-step.");
+              stopSpeech();
+            }
+          };
+          isSpeaking = true;
+          isPaused = false;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          openReaderModal(item.blockId || "overview");
+          stopSpeech();
+        }
+      }
+
+      function speakItems(items) {
+        stopSpeech();
+        speechQueue = items;
+        queueIndex = 0;
+        isSpeaking = true;
+        playQueueStep();
+      }
+
+      function speakSectionById(id) {
+        const found = lessonScript.find(function (s) { return s.id === id; });
+        if (found) {
+          speakItems([{ blockId: found.id, title: found.title, text: found.text }]);
+        }
+      }
+
+      function speakAllLessons() {
+        const all = lessonScript.map(function (s) {
+          return { blockId: s.id, title: s.title, text: s.text };
+        });
+        speakItems(all);
+      }
+
+      dockPlayPause.addEventListener("click", function () {
+        if (!isSpeaking) {
+          speakAllLessons();
+          return;
+        }
+        if (speechSupported) {
+          if (isPaused) {
+            window.speechSynthesis.resume();
+            isPaused = false;
+            audioPulse.classList.add("live");
+            dockPlayPause.innerHTML = "&#10074;&#10074; Pause";
+          } else {
+            window.speechSynthesis.pause();
+            isPaused = true;
+            audioPulse.classList.remove("live");
+            dockPlayPause.innerHTML = "&#9654; Resume";
+          }
+        }
+      });
+
+      dockStop.addEventListener("click", stopSpeech);
+      document.getElementById("read-all-btn").addEventListener("click", speakAllLessons);
+
+      document.querySelectorAll("[data-speak-target]").forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          speakSectionById(btn.getAttribute("data-speak-target"));
+        });
+      });
+
+      document.querySelectorAll("[data-speak-panel]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const panelId = btn.getAttribute("data-speak-panel");
+          const panelEl = document.getElementById(panelId);
+          if (!panelEl) return;
+          const cleanText = panelEl.innerText.replace(/Read Tab Aloud|Star|Starred/g, "").replace(/\s+/g, " ").trim();
+          speakItems([{ domEl: panelEl, title: "Migration Category Tab", text: cleanText }]);
+        });
+      });
+
+      /* Focus Reader Modal */
+      const readerModal = document.getElementById("reader-modal");
+      const readerChunksContainer = document.getElementById("reader-chunks-container");
+
+      function buildReaderChunks(highlightId) {
+        readerChunksContainer.innerHTML = "";
+        lessonScript.forEach(function (sec) {
+          const div = document.createElement("div");
+          div.className = "reader-chunk" + (sec.id === highlightId ? " active-chunk" : "");
+          div.setAttribute("data-reader-chunk", sec.id);
+
+          const top = document.createElement("div");
+          top.style.display = "flex";
+          top.style.justifyContent = "space-between";
+          top.style.alignItems = "center";
+          top.style.marginBottom = "6px";
+
+          const h = document.createElement("strong");
+          h.style.color = "#3730a3";
+          h.style.fontSize = "15px";
+          h.textContent = sec.title;
+
+          const spk = document.createElement("span");
+          spk.style.fontSize = "12px";
+          spk.style.fontWeight = "700";
+          spk.style.color = "#047857";
+          spk.textContent = "\uD83D\uDD0A Click to Read Section";
+
+          top.appendChild(h);
+          top.appendChild(spk);
+
+          const p = document.createElement("p");
+          p.style.margin = "0";
+          p.style.fontSize = "16px";
+          p.style.color = "#1e293b";
+          p.textContent = sec.text;
+
+          div.appendChild(top);
+          div.appendChild(p);
+          div.addEventListener("click", function () {
+            speakSectionById(sec.id);
+          });
+          readerChunksContainer.appendChild(div);
+        });
+      }
+
+      function openReaderModal(highlightId) {
+        buildReaderChunks(highlightId || "overview");
+        readerModal.classList.remove("hidden");
+      }
+
+      document.getElementById("open-reader-btn").addEventListener("click", function () { openReaderModal("overview"); });
+      document.getElementById("hero-reader-btn").addEventListener("click", function () { openReaderModal("overview"); });
+      document.getElementById("reader-close").addEventListener("click", function () { readerModal.classList.add("hidden"); });
+      document.getElementById("reader-play-all").addEventListener("click", speakAllLessons);
+      readerModal.addEventListener("click", function (e) {
+        if (e.target === readerModal) readerModal.classList.add("hidden");
+      });
+
+      /* -----------------------------------------------------------------------
+         8. AUTO-HIGHLIGHT KEY TERMS TOGGLE & ACCORDIONS
+      ----------------------------------------------------------------------- */
+      const hlToggleBtn = document.getElementById("hl-toggle");
+      const hlToggleLabel = document.getElementById("hl-toggle-label");
+      let highlightsOn = true;
+
+      hlToggleBtn.addEventListener("click", function () {
+        highlightsOn = !highlightsOn;
+        if (highlightsOn) {
+          document.body.classList.add("highlights-on");
+          hlToggleBtn.classList.remove("off");
+          hlToggleBtn.setAttribute("aria-pressed", "true");
+          hlToggleLabel.textContent = "Key Terms: ON";
+        } else {
+          document.body.classList.remove("highlights-on");
+          hlToggleBtn.classList.add("off");
+          hlToggleBtn.setAttribute("aria-pressed", "false");
+          hlToggleLabel.textContent = "Key Terms: OFF";
+        }
+      });
+
+      document.querySelectorAll(".accordion-trigger").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const acc = btn.closest(".accordion");
+          const isOpen = acc.classList.toggle("open");
+          btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          const icon = btn.querySelector(".acc-icon");
+          if (icon) icon.textContent = isOpen ? "\u2212" : "+";
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         9. 1950-2050 MILESTONE EXPLORER, PROS/CONS FILTER & 5-TAB MIGRATION
+      ----------------------------------------------------------------------- */
+      const milestones = [
+        { year: "1959", pop: "3 Billion People", pct: 33, text: "Starting from ~2.5 billion in 1950, post-WWII sanitation, antibiotics, and vaccines sharply lowered mortality rates and pushed humanity to 3 billion by 1959." },
+        { year: "1974", pop: "4 Billion People", pct: 44, text: "Added 1 billion people in 15 years as Green Revolution agricultural advances expanded global food supply." },
+        { year: "1987", pop: "5 Billion People", pct: 56, text: "Added another billion in 13 years, driven by rapid population growth across developing nations in Asia, Africa, and Latin America." },
+        { year: "1999", pop: "6 Billion People", pct: 67, text: "Reached 6 billion right before the turn of the century (12-year interval), marking peak annual population additions." },
+        { year: "2012", pop: "7 Billion People", pct: 78, text: "Passed 7 billion in 2012 as global life expectancy continued rising, even as fertility rates began declining worldwide." },
+        { year: "2025", pop: "8 Billion People (8.22B Live)", pct: 89, text: "Crossed 8 billion in the mid-2020s (reaching 8,218,295,976 on April 20, 2025), with India overtaking China as the #1 most populous nation." },
+        { year: "2042", pop: "9 Billion People (Projected)", pct: 100, text: "Projected to reach 9 billion around 2042—taking ~17 years instead of 12 as growth slows toward late 21st-century stabilization." }
+      ];
+
+      const msButtons = document.querySelectorAll(".ms-btn");
+      msButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const data = milestones[parseInt(btn.getAttribute("data-ms"), 10)];
+          if (!data) return;
+          msButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("ms-year").textContent = "Milestone Year: " + data.year;
+          document.getElementById("ms-title").textContent = data.pop;
+          document.getElementById("ms-context").textContent = data.text;
+          document.getElementById("ms-pct-label").textContent = data.pct + "% of 9B Projection";
+          document.getElementById("ms-bar").style.width = data.pct + "%";
+        });
+      });
+
+      const pcFilterBtns = document.querySelectorAll("#pc-filters .filter-btn");
+      const pcCards = document.querySelectorAll(".pc-card");
+      pcFilterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const choice = btn.getAttribute("data-pc");
+          pcFilterBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          pcCards.forEach(function (card) {
+            if (choice === "all" || card.getAttribute("data-type") === choice) {
+              card.classList.remove("hidden");
+            } else {
+              card.classList.add("hidden");
+            }
+          });
+        });
+      });
+
+      const tabBtns = document.querySelectorAll("#mig-tabs .tab-btn");
+      const migPanels = document.querySelectorAll(".mig-panel");
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const targetId = btn.getAttribute("data-tab");
+          tabBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          migPanels.forEach(function (panel) {
+            if (panel.id === targetId) panel.classList.remove("hidden");
+            else panel.classList.add("hidden");
+          });
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         10. SEARCHABLE 18-TERM GLOSSARY
+      ----------------------------------------------------------------------- */
+      const glossaryTerms = [
+        { term: "Population", cat: "Demographics", slide: "Slide 5", def: "The number of people living in a particular place (Oxford English Dictionary, 2010)." },
+        { term: "Overpopulation", cat: "Demographics", slide: "Slide 6", def: "Occurs when a species population exceeds the carrying capacity of its ecological niche due to higher fertility, lower mortality, immigration, or resource depletion." },
+        { term: "World Population", cat: "Demographics", slide: "Slide 11", def: "Total number of humans currently living—estimated at 8,218,295,976 as of April 20, 2025." },
+        { term: "Demographic Transition", cat: "Demographics", slide: "Slides 15–17", def: "A singular historical period during which fertility and mortality rates decline from high levels to low levels; pace and timing vary by country, creating a life expectancy gap (Shigeyuki et al., 2002)." },
+        { term: "Old-Age Dependency Ratio", cat: "Demographics", slide: "Slide 26", def: "Ratio of seniors aged 65+ to working-age adults (15–64). In the EU27, it drops from 4 workers per senior in 2010 to only 2 in 2060." },
+        { term: "Immigration", cat: "Mobility", slide: "Slide 29", def: "Movement of people INTO an area or country." },
+        { term: "Emigration", cat: "Mobility", slide: "Slide 29", def: "Movement of people OUT OF an area or country." },
+        { term: "Mobility", cat: "Mobility", slide: "Slide 30", def: "Movement of people from place to place, job to job, or social class to social class." },
+        { term: "Population Mobility (Migration)", cat: "Mobility", slide: "Slide 31", def: "Geographic movement of people involving a change in the place of usual residence, with the intention of staying permanently or for a long period." },
+        { term: "Internal vs. International Migration", cat: "Mobility", slide: "Slides 33–35", def: "Internal migration occurs within a country; international migration crosses national borders (1 in 7 people live outside their origin country/region)." },
+        { term: "Rural-Urban vs. Counter-Urbanisation", cat: "Mobility", slide: "Slides 49–50", def: "Rural-urban migration is rapid movement to cities in developing nations; counter-urbanisation is movement from big cities to smaller communities in developed nations for quality of life." },
+        { term: "Voluntary vs. Forced Migration", cat: "Mobility", slide: "Slides 37–38", def: "Voluntary migration seeks better economic/social wellbeing or freedom; forced migration is driven by war, civil unrest, or natural disasters beyond individual control." },
+        { term: "Tourists vs. Vagabonds (Ritzer, 2015)", cat: "Mobility", slide: "Slide 39", def: "Tourists move because they want to and can afford it; Vagabonds move because they have to." },
+        { term: "Push vs. Pull Factors", cat: "Labor & Policy", slide: "Slide 43", def: "Push factors drive workers out (lack of employment at home); Pull factors attract workers abroad (work available elsewhere)." },
+        { term: "Contract Migration & Guest Workers", cat: "Labor & Policy", slide: "Slides 41–45", def: "Temporary employment abroad for a contracted period, generating remittances (India $24.5B, China $21.1B, Philippines $14.7B per Malkin 2007) alongside risks of worker abuse." },
+        { term: "Transnational Corporations (TNCs)", cat: "Labor & Policy", slide: "Slide 51", def: "Parent enterprises and their foreign affiliates (e.g., Nike, Volkswagen) operating across countries, driving international movement of executives and professionals." },
+        { term: "Foreign vs. Credit-Mobile Students", cat: "Labor & Policy", slide: "Slides 52–53", def: "Foreign students enroll in full degree programs abroad (US hosts 35%, UK 20%); credit-mobile students (e.g., EU Erasmus) earn exchange credits while enrolled at home (Van Mol & Ekamper, 2016)." },
+        { term: "Premovement, Journey & Arrival Phases", cat: "Phases", slide: "Slides 58–61", def: "Three-stage migration health model covering origin disease/environment (Phase 1), transit injury/PTSD/refugee camps (Phase 2), and destination economic/cultural access to services (Phase 3)." }
+      ];
+
+      const glossaryGrid = document.getElementById("glossary-grid");
+      const glossarySearch = document.getElementById("glossary-search");
+      const glossaryCat = document.getElementById("glossary-cat");
+      const glossaryCount = document.getElementById("glossary-count");
+
+      function renderGlossary() {
+        const q = glossarySearch.value.toLowerCase().trim();
+        const cat = glossaryCat.value;
+        const filtered = glossaryTerms.filter(function (item) {
+          const matchCat = (cat === "all" || item.cat === cat);
+          const matchText = !q ||
+            item.term.toLowerCase().indexOf(q) !== -1 ||
+            item.def.toLowerCase().indexOf(q) !== -1 ||
+            item.slide.toLowerCase().indexOf(q) !== -1;
+          return matchCat && matchText;
+        });
+
+        glossaryCount.textContent = filtered.length + " Term" + (filtered.length === 1 ? "" : "s");
+        glossaryGrid.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "box";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = "No matching terms found. Try clearing your search filter.";
+          glossaryGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (item) {
+          const card = document.createElement("div");
+          card.className = "box";
+
+          const topRow = document.createElement("div");
+          topRow.style.display = "flex";
+          topRow.style.justifyContent = "space-between";
+          topRow.style.alignItems = "center";
+          topRow.style.gap = "8px";
+          topRow.style.marginBottom = "6px";
+
+          const leftMeta = document.createElement("div");
+          leftMeta.style.display = "flex";
+          leftMeta.style.alignItems = "center";
+          leftMeta.style.gap = "6px";
+
+          const catSpan = document.createElement("span");
+          catSpan.className = "tag tag-indigo";
+          catSpan.textContent = item.cat;
+
+          const slideSpan = document.createElement("span");
+          slideSpan.style.fontSize = "11px";
+          slideSpan.style.fontWeight = "700";
+          slideSpan.style.color = "#64748b";
+          slideSpan.textContent = item.slide;
+
+          leftMeta.appendChild(catSpan);
+          leftMeta.appendChild(slideSpan);
+
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "listen-btn listen-btn-sm";
+          speakBtn.textContent = "\uD83D\uDD0A Listen";
+          speakBtn.addEventListener("click", function () {
+            speakItems([{ domEl: card, title: item.term, text: item.term + ". " + item.def }]);
+          });
+
+          topRow.appendChild(leftMeta);
+          topRow.appendChild(speakBtn);
+
+          const title = document.createElement("h4");
+          title.style.fontSize = "15px";
+          title.style.marginBottom = "6px";
+          const termSpan = document.createElement("span");
+          termSpan.className = "hl-term";
+          termSpan.textContent = item.term;
+          title.appendChild(termSpan);
+
+          const desc = document.createElement("p");
+          desc.style.margin = "0";
+          desc.style.fontSize = "13px";
+          desc.style.color = "#334155";
+          desc.textContent = item.def;
+
+          card.appendChild(topRow);
+          card.appendChild(title);
+          card.appendChild(desc);
+          glossaryGrid.appendChild(card);
+        });
+      }
+
+      glossarySearch.addEventListener("input", renderGlossary);
+      glossaryCat.addEventListener("change", renderGlossary);
+      renderGlossary();
+
+      /* -----------------------------------------------------------------------
+         11. INTERACTIVE 12-CARD FLASHCARDS WITH MASTERY PERSISTENCE
+      ----------------------------------------------------------------------- */
+      const flashcards = [
+        { tag: "Demographics \u2022 Slide 6", term: "Overpopulation", def: "Occurs when a species population exceeds the carrying capacity of its ecological niche (from higher births, lower mortality, immigration, or resource depletion).", why: "It depends on resource capacity, not just raw headcount." },
+        { tag: "Demographics \u2022 Slides 15–17", term: "Demographic Transition", def: "A singular historical period where fertility and mortality rates decline from high to low levels; pace and timing vary, creating a life expectancy gap between Japan/West and the rest of the world.", why: "Explains both why developing nations grew rapidly and why rich nations are aging." },
+        { tag: "Demographics \u2022 Slide 26", term: "Old-Age Dependency Ratio", def: "Ratio of people 65+ to working-age adults (15–64). In the EU27, it drops from 4 working-age adults per senior (2010) to only 2 (2060).", why: "Fewer workers supporting more retirees creates labor shortages and pension strain." },
+        { tag: "Mobility \u2022 Slide 29", term: "Immigration vs. Emigration", def: "Immigration is movement INTO an area; Emigration is movement OUT OF an area.", why: "Remember: IN = Immigration, EXIT = Emigration." },
+        { tag: "Mobility \u2022 Slides 30–31", term: "Mobility vs. Population Mobility", def: "Mobility is movement from place to place, job to job, or social class to social class. Population mobility (migration) is geographic movement changing one's usual residence permanently or long-term.", why: "Commuting or changing jobs is mobility, whereas moving residence is migration." },
+        { tag: "Mobility \u2022 Slide 39", term: "Tourists vs. Vagabonds (Ritzer, 2015)", def: "Tourists are on the move because they want to be and can afford it; Vagabonds are on the move because they have to be.", why: "Highlights the global inequality between privileged travelers and desperate migrants." },
+        { tag: "Mobility \u2022 Slides 49–50", term: "Rural-Urban vs. Counter-Urbanisation", def: "Rural-urban migration drives rapid city growth in the developing world; counter-urbanisation is leaving big cities for smaller communities in the developed world for quality of life.", why: "Developing countries are urbanizing rapidly while rich countries see suburban/rural lifestyle shifts." },
+        { tag: "Labor Policy \u2022 Slides 43–44", term: "Push/Pull Factors & Remittances", def: "Push factors (lack of jobs at home) and pull factors (work available elsewhere) drive labor migration, generating huge remittances: India $24.5B, China $21.1B, Philippines $14.7B (Malkin, 2007).", why: "Remittances keep home economies afloat, even as families endure separation." },
+        { tag: "Labor Policy \u2022 Slides 45–48", term: "Labor Export Risks & Westphalian Barriers", def: "Migrant workers (e.g., >500k domestic workers in Saudi Arabia) risk abuse and unpaid wages, while states restrict migration over sovereignty, workforce loss (Shamir, 2005), and security.", why: "Shows the human and political costs behind labor export policies." },
+        { tag: "Mobility \u2022 Slide 51", term: "Business Migration & TNCs", def: "Transnational Corporations (parent enterprises and foreign affiliates like Nike and Volkswagen) drive the international movement of highly qualified executives and professionals.", why: "Corporate globalization creates a borderless career track for top executives." },
+        { tag: "Mobility \u2022 Slides 52–53", term: "Foreign vs. Credit-Mobile Students", def: "Foreign students enroll in full degree courses abroad (US 35%, UK 20%); credit-mobile students (e.g., EU Erasmus) earn exchange credits while enrolled at home.", why: "Distinguishes full international degree seekers from short-term exchange students." },
+        { tag: "Phases \u2022 Slides 58–61", term: "3 Phases of Migration", def: "1) Premovement (origin disease/environment), 2) Journey Itself (transit injury, PTSD, refugee camps), and 3) Arrival (economic & cultural access to healthcare, housing, jobs, education).", why: "Migrant health and wellbeing depend on every stage of the journey, not just arrival." }
+      ];
+
+      let fcIndex = 0;
+      let fcFlipped = false;
+      const fcCardEl = document.getElementById("fc-card");
+      const fcCounterEl = document.getElementById("fc-counter");
+      const fcMasteredCountEl = document.getElementById("fc-mastered-count");
+      const fcMasterBtn = document.getElementById("fc-master-btn");
+
+      function renderFlashcard() {
+        const card = flashcards[fcIndex];
+        fcCounterEl.textContent = "Card " + (fcIndex + 1) + " of " + flashcards.length;
+        fcMasteredCountEl.textContent = "Mastered: " + studyState.masteredCards.length + " / " + flashcards.length;
+        document.getElementById("fc-tag").textContent = card.tag;
+        document.getElementById("fc-front-title").textContent = card.term;
+        document.getElementById("fc-def").textContent = card.def;
+        document.getElementById("fc-why").textContent = card.why;
+
+        const isMastered = studyState.masteredCards.indexOf(card.term) !== -1;
+        if (isMastered) {
+          fcMasterBtn.classList.add("fc-btn-mastered");
+          fcMasterBtn.innerHTML = "&#9733; Mastered";
+        } else {
+          fcMasterBtn.classList.remove("fc-btn-mastered");
+          fcMasterBtn.innerHTML = "&#9734; Mark Mastered";
+        }
+
+        if (fcFlipped) {
+          fcCardEl.classList.remove("front");
+          fcCardEl.classList.add("back");
+          document.getElementById("fc-hint").classList.add("hidden");
+          document.getElementById("fc-back-content").classList.remove("hidden");
+        } else {
+          fcCardEl.classList.remove("back");
+          fcCardEl.classList.add("front");
+          document.getElementById("fc-hint").classList.remove("hidden");
+          document.getElementById("fc-back-content").classList.add("hidden");
+        }
+      }
+
+      function toggleFlashcard() {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      }
+
+      fcCardEl.addEventListener("click", toggleFlashcard);
+      fcCardEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleFlashcard();
+        }
+      });
+
+      document.getElementById("fc-flip").addEventListener("click", toggleFlashcard);
+
+      fcMasterBtn.addEventListener("click", function () {
+        const term = flashcards[fcIndex].term;
+        const idx = studyState.masteredCards.indexOf(term);
+        if (idx === -1) {
+          studyState.masteredCards.push(term);
+        } else {
+          studyState.masteredCards.splice(idx, 1);
+        }
+        renderFlashcard();
+        persistState();
+      });
+
+      document.getElementById("fc-speak").addEventListener("click", function () {
+        const card = flashcards[fcIndex];
+        fcFlipped = true;
+        renderFlashcard();
+        speakItems([{
+          domEl: fcCardEl,
+          title: "Flashcard: " + card.term,
+          text: card.term + ". Definition: " + card.def + " Key takeaway: " + card.why
+        }]);
+      });
+
+      document.getElementById("fc-prev").addEventListener("click", function () {
+        fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById("fc-next").addEventListener("click", function () {
+        fcIndex = (fcIndex + 1) % flashcards.length;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      document.getElementById("fc-shuffle").addEventListener("click", function () {
+        for (let i = flashcards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = flashcards[i];
+          flashcards[i] = flashcards[j];
+          flashcards[j] = temp;
+        }
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      renderFlashcard();
+
+      /* -----------------------------------------------------------------------
+         12. 10-QUESTION STATEMENT I & STATEMENT II QUIZ
+      ----------------------------------------------------------------------- */
+      const standardChoices = [
+        "A. Statement I is TRUE; Statement II is FALSE.",
+        "B. Statement I is FALSE; Statement II is TRUE.",
+        "C. Both Statement I and Statement II are TRUE.",
+        "D. Both Statement I and Statement II are FALSE."
+      ];
+
+      const quizQuestions = [
+        {
+          num: 1,
+          ref: "Slides 5–10",
+          s1: "Overpopulation occurs when a species population exceeds the carrying capacity of its ecological niche, which can result from higher fertility, lower mortality, increased immigration, or resource depletion.",
+          s2: "As of April 20, 2025, China ranks #1 in world population ahead of India at #2.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 6). Statement II is FALSE (Slides 7–10): India ranks #1 (1,463,865,525) ahead of China at #2 (1,416,096,094)."
+        },
+        {
+          num: 2,
+          ref: "Slides 15–17",
+          s1: "Every country experiences the Demographic Transition at the exact same pace and historical timing.",
+          s2: "According to Shigeyuki et al. (2002), the demographic transition created an enormous gap in life expectancy between Japan and the West on one hand, and the rest of the world on the other.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 15): while the outline is the same, pace and timing vary by country. Statement II is TRUE (Slide 16)."
+        },
+        {
+          num: 3,
+          ref: "Slides 18 & 26",
+          s1: "In the EU27, the old-age dependency ratio [65+ / (15–64)] drops from 4 working-age people per senior in 2010 to only 2 working-age people per senior by 2060.",
+          s2: "Rapid population growth accelerates climate change when meeting energy demands, though human ingenuity can apply technology as a coping mechanism.",
+          s1True: true,
+          s2True: true,
+          answer: 2,
+          exp: "Both statements are TRUE: Slide 26 details the EU27 drop from 4 workers per senior (2010) to 2 (2060), and Slide 18 outlines energy-driven climate change alongside technology as a coping mechanism."
+        },
+        {
+          num: 4,
+          ref: "Slides 29 & 35",
+          s1: "Immigration refers to the movement of people OUT OF an area, whereas emigration refers to the movement of people INTO an area.",
+          s2: "According to the Human Development Report cited in the lecture, only 1 out of every 50 people lives outside their country or region of origin.",
+          s1True: false,
+          s2True: false,
+          answer: 3,
+          exp: "Both statements are FALSE: Slide 29 defines Immigration as movement INTO an area and Emigration as movement OUT OF an area. Slide 35 states that 1 out of 7 people live outside their origin country/region."
+        },
+        {
+          num: 5,
+          ref: "Slides 37–39",
+          s1: "According to Ritzer (2015), 'Tourists' are people on the move because they want to be and can afford it, whereas 'Vagabonds' are on the move because they have to be.",
+          s2: "Forced migration occurs when people voluntarily relocate purely to maximize luxury savings and career prestige.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 39). Statement II is FALSE (Slide 38): forced migration is triggered by circumstances beyond an individual's control, such as natural disasters, civil unrest, or war."
+        },
+        {
+          num: 6,
+          ref: "Slides 49–50",
+          s1: "Counter-urbanisation happens mainly in developing countries when rural farmers rush into megacities for factory jobs.",
+          s2: "Rural-urban migration in the developing world has led to rapid population growth in the size of cities and the proportion of people living in urban areas.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 50): counter-urbanisation occurs in the developed world when people leave large cities for smaller communities for quality-of-life reasons. Statement II is TRUE (Slide 49)."
+        },
+        {
+          num: 7,
+          ref: "Slides 43–44",
+          s1: "Labor migration is driven by push factors (such as lack of employment in home countries) and pull factors (such as work available elsewhere).",
+          s2: "According to Malkin (2007), the Philippines ($14.7 billion) is one of the global leaders in remittance flows alongside India ($24.5 billion) and China ($21.1 billion).",
+          s1True: true,
+          s2True: true,
+          answer: 2,
+          exp: "Both statements are TRUE: Slide 43 defines push and pull factors for labor migration, and Slide 44 reports Malkin's (2007) remittance leaders."
+        },
+        {
+          num: 8,
+          ref: "Slides 45–48",
+          s1: "Foreign domestic workers in Saudi Arabia have universally enjoyed full legal protection with zero cases of unpaid wages or abuse.",
+          s2: "States rarely restrict labor migration because the Westphalian conception of the nation-state promotes completely open, unguarded borders.",
+          s1True: false,
+          s2True: false,
+          answer: 3,
+          exp: "Both statements are FALSE: Slide 45 documents widespread underpayment, overwork, confinement, and abuse among foreign workers in Saudi Arabia, while Slides 46–48 show that Westphalian sovereignty, workforce loss (Shamir, 2005), and security concerns drive border restrictions."
+        },
+        {
+          num: 9,
+          ref: "Slides 52–54",
+          s1: "Credit-mobile students (such as in the EU's Erasmus programme) remain enrolled in their home countries while receiving credits from foreign institutions, whereas foreign students enroll in degree courses abroad.",
+          s2: "The United States hosts 35% of all Syrian refugees, while neighboring countries like Turkey, Lebanon, and Jordan accepted none.",
+          s1True: true,
+          s2True: false,
+          answer: 0,
+          exp: "Statement I is TRUE (Slide 52). Statement II is FALSE (Slides 53–54): 35% is the U.S. share of foreign students, whereas neighboring nations (Turkey 1,558k, Lebanon 1,147k, Jordan 623k) absorbed the vast majority of Syrian refugees."
+        },
+        {
+          num: 10,
+          ref: "Slides 58–61",
+          s1: "In Phase 1 (Premovement), economic status and cultural practices at the destination determine access to housing and public schools.",
+          s2: "In Phase 2 (Journey Itself), the process and duration of movement as well as temporary or permanent refugee camps can result in accidental injury, death, PTSD, and exposure to non-endemic health risks.",
+          s1True: false,
+          s2True: true,
+          answer: 1,
+          exp: "Statement I is FALSE (Slide 61): economic status and cultural practices belong to Phase 3 (Arrival), while Phase 1 (Premovement) involves origin infectious diseases and environmental factors. Statement II is TRUE (Slide 60)."
+        }
+      ];
+
+      const quizContainer = document.getElementById("quiz-container");
+      const quizScoreEl = document.getElementById("quiz-score");
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        let score = 0;
+
+        quizQuestions.forEach(function (q, qIdx) {
+          const chosen = studyState.quizAnswers[qIdx];
+          const answered = (chosen !== null);
+          const isRight = (chosen === q.answer);
+          if (answered && isRight) score++;
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "quiz-item" + (answered ? (isRight ? " correct" : " incorrect") : "");
+
+          const topRow = document.createElement("div");
+          topRow.style.display = "flex";
+          topRow.style.justifyContent = "space-between";
+          topRow.style.alignItems = "center";
+          topRow.style.flexWrap = "wrap";
+          topRow.style.gap = "8px";
+          topRow.style.marginBottom = "12px";
+
+          const qTitle = document.createElement("strong");
+          qTitle.style.fontSize = "15px";
+          qTitle.style.color = "#0f172a";
+          qTitle.textContent = "Question " + q.num + " of " + quizQuestions.length;
+
+          const rightTools = document.createElement("div");
+          rightTools.style.display = "flex";
+          rightTools.style.alignItems = "center";
+          rightTools.style.gap = "8px";
+
+          const qSpeakBtn = document.createElement("button");
+          qSpeakBtn.type = "button";
+          qSpeakBtn.className = "listen-btn listen-btn-sm";
+          qSpeakBtn.textContent = "\uD83D\uDD0A Read Statements";
+          qSpeakBtn.addEventListener("click", function () {
+            speakItems([{
+              domEl: wrapper,
+              title: "Quiz Question " + q.num,
+              text: "Question " + q.num + ". Statement 1: " + q.s1 + " Statement 2: " + q.s2
+            }]);
+          });
+
+          const qRef = document.createElement("span");
+          qRef.className = "tag tag-indigo";
+          qRef.textContent = q.ref;
+
+          rightTools.appendChild(qSpeakBtn);
+          rightTools.appendChild(qRef);
+          topRow.appendChild(qTitle);
+          topRow.appendChild(rightTools);
+          wrapper.appendChild(topRow);
+
+          const stmtGrid = document.createElement("div");
+          stmtGrid.className = "grid-2";
+
+          function buildStmtBox(label, text, isTrueVal) {
+            const box = document.createElement("div");
+            box.className = "stmt-box" + (answered ? (isTrueVal ? " stmt-true" : " stmt-false") : "");
+
+            const hd = document.createElement("div");
+            hd.className = "stmt-header";
+
+            const lblSpan = document.createElement("span");
+            lblSpan.textContent = label;
+            hd.appendChild(lblSpan);
+
+            if (answered) {
+              const badge = document.createElement("span");
+              badge.className = "badge-tf " + (isTrueVal ? "badge-true" : "badge-false");
+              badge.textContent = isTrueVal ? "\u2713 TRUE" : "\u2715 FALSE";
+              hd.appendChild(badge);
+            }
+
+            const p = document.createElement("p");
+            p.style.margin = "0";
+            p.style.fontSize = "13.5px";
+            p.style.color = "#1e293b";
+            p.textContent = text;
+
+            box.appendChild(hd);
+            box.appendChild(p);
+            return box;
+          }
+
+          stmtGrid.appendChild(buildStmtBox("Statement I", q.s1, q.s1True));
+          stmtGrid.appendChild(buildStmtBox("Statement II", q.s2, q.s2True));
+          wrapper.appendChild(stmtGrid);
+
+          const optGrid = document.createElement("div");
+          optGrid.className = "opt-grid";
+
+          standardChoices.forEach(function (optText, oIdx) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = optText;
+
+            if (answered) {
+              btn.disabled = true;
+              if (oIdx === q.answer) {
+                btn.classList.add("opt-correct");
+              } else if (oIdx === chosen) {
+                btn.classList.add("opt-wrong");
+              } else {
+                btn.classList.add("opt-dim");
+              }
+            } else {
+              btn.addEventListener("click", function () {
+                studyState.quizAnswers[qIdx] = oIdx;
+                renderQuiz();
+                persistState();
+              });
+            }
+
+            optGrid.appendChild(btn);
+          });
+
+          wrapper.appendChild(optGrid);
+
+          if (answered) {
+            const fb = document.createElement("div");
+            fb.className = "quiz-feedback " + (isRight ? "fb-ok" : "fb-no");
+            const lead = document.createElement("strong");
+            lead.textContent = isRight ? "\u2713 Correct! " : "\u2715 Incorrect. ";
+            fb.appendChild(lead);
+            fb.appendChild(document.createTextNode(q.exp));
+            wrapper.appendChild(fb);
+          }
+
+          quizContainer.appendChild(wrapper);
+        });
+
+        quizScoreEl.textContent = String(score);
+        updateStatsUI();
+      }
+
+      document.getElementById("quiz-reset").addEventListener("click", function () {
+        studyState.quizAnswers = new Array(quizQuestions.length).fill(null);
+        renderQuiz();
+        persistState();
+      });
+
+      renderQuiz();
+      updateStatsUI();
+    });
+  </script>
+</body>
+</html>
